@@ -111,16 +111,50 @@ test("Mocom M7 M8 and M9 stool records link to the matching manufacturer catalog
 });
 
 
-test("published catalogue loader rejects an unavailable CMS API instead of silently returning static products", async () => {
+test("published catalogue loader falls back to static products when the CMS API is unavailable", async () => {
   const originalFetch = globalThis.fetch;
+  const originalWarn = console.warn;
+
   try {
-    globalThis.fetch = async () => new Response(JSON.stringify({ error: "Preview API unavailable" }), {
-      status: 503,
-      headers: { "Content-Type": "application/json" },
-    });
-    await assert.rejects(loadPublishedCatalogue(), /HTTP 503/);
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({ error: "Preview API unavailable" }),
+        {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+    console.warn = () => {};
+
+    const result = await loadPublishedCatalogue();
+
+    assert.deepEqual(result, products);
+    assert.equal(result.length, 111);
   } finally {
     globalThis.fetch = originalFetch;
+    console.warn = originalWarn;
+  }
+});
+
+test("published catalogue loader falls back to static products when the network request fails", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalWarn = console.warn;
+
+  try {
+    globalThis.fetch = async () => {
+      throw new Error("Network unavailable");
+    };
+
+    console.warn = () => {};
+
+    const result = await loadPublishedCatalogue();
+
+    assert.deepEqual(result, products);
+    assert.equal(result.length, 111);
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.warn = originalWarn;
   }
 });
 
