@@ -8,6 +8,7 @@ import { onRequestGet as getAdminSession, onRequestPost as startAdminSession, on
 import { onRequestPost as publishCms } from "../functions/api/cms/admin/publish.js";
 import { onRequestPost as saveCmsPage } from "../functions/api/cms/admin/pages.js";
 import { servicesCmsTemplate } from "../src/data/servicesCmsTemplate.js";
+import { teamCmsTemplate } from "../src/data/teamCmsTemplate.js";
 import { onRequestPatch as updateCmsMedia, onRequestDelete as archiveCmsMedia } from "../functions/api/cms/admin/media.js";
 import { onRequestGet as previewCmsPage } from "../functions/api/cms/admin/preview.js";
 import { onRequestGet as getPublicCmsPages } from "../functions/api/cms/public/pages.js";
@@ -1412,7 +1413,7 @@ test("CMS page save updates the existing draft snapshot and records an audit eve
   assert.match(db.batches[0][2].sql, /THEN 'update_draft' END, 'page'/);
 });
 
-test("CMS Services page can save its reserved /services route only for its existing page record", async () => {
+test("CMS Services page can update its existing /services draft", async () => {
   const content = JSON.parse(JSON.stringify(servicesCmsTemplate));
   const db = makeExistingCmsDraftDb("page");
   const response = await saveCmsPage(adminContext("/api/cms/admin/pages", {
@@ -1427,26 +1428,52 @@ test("CMS Services page can save its reserved /services route only for its exist
   assert.equal(db.batches.length, 1);
 });
 
-test("CMS cannot create a new page on the reserved /services route", async () => {
-  const db = makeCmsCreateDb();
-  const response = await saveCmsPage(adminContext("/api/cms/admin/pages", {
-    pageKey: "new-services-page", title: "New Services Page", route: "/services", content: { sections: [] },
-  }, { ...adminConfig, DB: db }));
-  const result = await response.json();
-  assert.equal(response.status, 400);
-  assert.match(result.error, /route is reserved/i);
-  assert.equal(db.batches.length, 0);
-});
-
-test("CMS cannot recreate the Services page when its existing page record is missing", async () => {
+test("CMS Services page can create its first /services draft when no page record exists", async () => {
   const db = makeCmsCreateDb();
   const response = await saveCmsPage(adminContext("/api/cms/admin/pages", {
     pageKey: "services", title: "Services", route: "/services",
     content: JSON.parse(JSON.stringify(servicesCmsTemplate)),
   }, { ...adminConfig, DB: db }));
   const result = await response.json();
-  assert.equal(response.status, 409);
-  assert.match(result.error, /existing Services page record could not be found/i);
+  assert.equal(response.status, 201);
+  assert.equal(result.ok, true);
+  assert.equal(result.auditRecorded, true);
+  assert.equal(result.version, 1);
+  assert.equal(db.batches.length, 1);
+  assert.equal(db.batches[0].length, 3);
+  assert.match(db.batches[0][0].sql, /INSERT INTO cms_pages/);
+  assert.match(db.batches[0][1].sql, /INSERT INTO cms_page_versions/);
+  assert.match(db.batches[0][2].sql, /'create_draft', 'page'/);
+});
+
+test("CMS Team page can create its first /team draft when no page record exists", async () => {
+  const db = makeCmsCreateDb();
+  const response = await saveCmsPage(adminContext("/api/cms/admin/pages", {
+    pageKey: "team", title: "Team", route: "/team",
+    content: JSON.parse(JSON.stringify(teamCmsTemplate)),
+  }, { ...adminConfig, DB: db }));
+  const result = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(result.ok, true);
+  assert.equal(result.auditRecorded, true);
+  assert.equal(result.version, 1);
+  assert.equal(db.batches.length, 1);
+  assert.equal(db.batches[0].length, 3);
+  assert.match(db.batches[0][0].sql, /INSERT INTO cms_pages/);
+  assert.match(db.batches[0][1].sql, /INSERT INTO cms_page_versions/);
+  assert.match(db.batches[0][2].sql, /'create_draft', 'page'/);
+});
+
+test("CMS cannot create a custom page on a reserved built-in route", async () => {
+  const db = makeCmsCreateDb();
+  for (const route of ["/services", "/team"]) {
+    const response = await saveCmsPage(adminContext("/api/cms/admin/pages", {
+      pageKey: "custom-" + route.slice(1), title: "Custom Page", route, content: { sections: [] },
+    }, { ...adminConfig, DB: db }));
+    const result = await response.json();
+    assert.equal(response.status, 400);
+    assert.match(result.error, /route is reserved/i);
+  }
   assert.equal(db.batches.length, 0);
 });
 
