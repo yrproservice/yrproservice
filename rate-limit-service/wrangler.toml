@@ -1,0 +1,20 @@
+name = "yrproservice-production-rate-limiter"
+main = "src/index.js"
+compatibility_date = "2026-10-16"
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "SUBMISSION_RATE_LIMITER"
+class_name = "SubmissionRateLimiter"
+
+[[durable_objects.bindings]]
+name = "TRACKING_RATE_LIMITER"
+class_name = "TrackingRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = [
+  "SubmissionRateLimiter",
+  "TrackingRateLimiter",
+]

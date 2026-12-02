@@ -62,6 +62,20 @@ The request tracking flow adds `GET /api/track`. It accepts the reference number
 
 For deployment, configure a Cloudflare Pages D1 binding named `DB` pointing to `yr-proservice-db`, and apply `migrations/0001_create_requests.sql` if it has not already been applied. No new migration is required for quotation, dental-chair, or tracking requests. The API does not send email notifications.
 
+## Production D1 recovery rehearsal — 1 December 2026
+
+The Production D1 export was imported successfully into the dedicated recovery database `yrproservice-production-recovery` (`ee65f3a8-4287-4926-ae4e-3cfbf2fecda3`). The import processed 16 queries, with 67 rows read and 59 rows written.
+
+- Source export: `Production-D1-2026-12-01.sql`
+- SHA-256: `98C8DEFD51BF216F2F1EF8CC5B68A780C29DA0BA4D7CB9F25EF16CBBD47F2870`
+- Application tables: `requests`, `d1_migrations`
+- Request records: 7
+- Migration records: 1 — `0001_create_requests.sql`
+- Local SQLite integrity check: `ok`
+- Remote `PRAGMA integrity_check`: **unverified**; D1 returned `SQLITE_AUTH` (code 7500). Remote table listing, aggregate counts, and migration-history checks passed.
+
+The import was performed only against the dedicated Production recovery D1. Production and Preview databases were not modified.
+
 ## Admin dashboard
 
 The private request dashboard is available at `/admin`; it lists and filters requests, shows request details, and updates request status. Its API is protected by Cloudflare Access JWT verification and an administrator email allowlist. Configure the Access application and server-side environment variables described in [PHASE5-ADMIN-DASHBOARD-SETUP.md](./docs/PHASE5-ADMIN-DASHBOARD-SETUP.md) before deployment. The dashboard does not require a new D1 migration.
