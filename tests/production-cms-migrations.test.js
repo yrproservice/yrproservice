@@ -36,7 +36,8 @@ test("Production CMS migration pair preserves request data and supplies page met
     const metadata = db.prepare(
       "SELECT title, route FROM cms_page_versions WHERE id = ?"
     ).get("version-home");
-    assert.deepEqual(metadata, { title: "Home", route: "/" });
+    assert.equal(metadata.title, "Home");
+    assert.equal(metadata.route, "/");
 
     const after = db.prepare("SELECT * FROM requests ORDER BY id").all();
     assert.deepEqual(after, before, "existing customer request rows must remain unchanged");
@@ -58,11 +59,11 @@ test("Production CMS migration pair preserves request data and supplies page met
     ).get().count, 1);
     assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
     assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
-    assert.deepEqual(
-      db.prepare("SELECT id, name FROM d1_migrations ORDER BY id").all(),
-      [{ id: 1, name: "0001_create_requests.sql" }],
-      "the test must not pretend the standalone SQL scripts are already ledgered"
-    );
+    const ledger = db.prepare("SELECT id, name FROM d1_migrations ORDER BY id").all();
+    assert.equal(ledger.length, 1);
+    assert.equal(ledger[0].id, 1);
+    assert.equal(ledger[0].name, "0001_create_requests.sql",
+      "the test must not pretend the standalone SQL scripts are already ledgered");
   } finally {
     db.close();
   }
