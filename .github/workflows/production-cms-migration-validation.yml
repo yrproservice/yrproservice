@@ -1,0 +1,34 @@
+name: Production CMS Migration SQL Validation
+
+on:
+  push:
+    branches: [production-cms-migration-plan]
+    paths:
+      - "migrations-production/**"
+      - "tests/production-cms-migrations.test.js"
+      - ".github/workflows/production-cms-migration-validation.yml"
+  pull_request:
+    branches: [cms-development]
+    paths:
+      - "migrations-production/**"
+      - "tests/production-cms-migrations.test.js"
+      - ".github/workflows/production-cms-migration-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate Production migration SQL against a synthetic existing database
+        run: node --test tests/production-cms-migrations.test.js
+      - name: Run full regression suite
+        run: npm test
