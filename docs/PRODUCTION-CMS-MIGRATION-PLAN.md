@@ -24,7 +24,7 @@ Migration 0003 populates every existing page version with the *current* page tit
 Do not use `wrangler d1 migrations apply` against the repository's shared `migrations/` directory for this release. These files are SQL scripts, not a Wrangler-managed migration directory with an established production ledger. Execution must be a dedicated, explicitly targeted D1 operation, in order, with a controlled ledger record only after each script's success has been independently verified.
 
 Before execution:
-1. Confirm account, database name and exact ID: `yr-pro-service-db`, `9bf690db-a74b-43e9-8c38-cc8bab18a9f1`.
+1. Confirm account, database name and exact ID: `yr-proservice-db`, `9bf690db-a74b-43e9-8c38-cc8bab18a9f1`.
 2. Confirm live tables and `d1_migrations`; stop if any CMS table or either metadata column already exists, or if migration history differs from the audited baseline. Reconcile rather than replay.
 3. Verify the private 2 Dec 2026 SQL export and SHA-256 recorded in the release evidence; retain it outside Git, R2 and public systems. It contains customer PII.
 4. Test these scripts on a disposable database seeded with the actual Production schema shape, including representative request rows.
