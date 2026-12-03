@@ -73,3 +73,38 @@ test("Production CMS migration pair preserves request data and supplies page met
     db.close();
   }
 });
+
+
+test("request rate-limit migration creates the schema required by both public handlers", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(read("../migrations/0008_request_rate_limits.sql"));
+
+    const tables = db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name IN (?, ?) ORDER BY name"
+    ).all("request_submission_attempts", "request_tracking_attempts").map((row) => row.name);
+    assert.deepEqual(tables, ["request_submission_attempts", "request_tracking_attempts"]);
+
+    const expectedColumns = ["created_at", "email_hash", "id", "ip_hash"];
+    for (const table of tables) {
+      const columns = db.prepare("SELECT name FROM pragma_table_info(?) ORDER BY name").all(table)
+        .map((row) => row.name);
+      assert.deepEqual(columns, expectedColumns, `unexpected columns in ${table}`);
+    }
+
+    const expectedIndexes = [
+      "idx_request_submission_email_time",
+      "idx_request_submission_ip_time",
+      "idx_request_tracking_email_time",
+      "idx_request_tracking_ip_time",
+    ];
+    const indexes = db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_request_%_time' ORDER BY name"
+    ).all().map((row) => row.name);
+    assert.deepEqual(indexes, expectedIndexes);
+
+    assert.deepEqual(db.prepare("PRAGMA integrity_check").get(), { integrity_check: "ok" });
+  } finally {
+    db.close();
+  }
+});
