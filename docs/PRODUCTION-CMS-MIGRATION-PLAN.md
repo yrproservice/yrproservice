@@ -1,6 +1,6 @@
 # Production CMS migration plan
 
-Status: prepared for isolated review; **not applied to Production**.
+Status: the Production CMS migrations in this directory remain prepared for isolated review and **have not been applied to Production**. A separate Production request-rate-limit schema repair was applied and verified on 3 Dec 2026; see [Production request-rate-limit repair](#production-request-rate-limit-repair).
 
 ## Scope
 This directory contains the Production-only CMS schema pair:
@@ -9,19 +9,42 @@ This directory contains the Production-only CMS schema pair:
 
 These files are deliberately outside `migrations/`. Do not point Preview workflows or generic Wrangler migration commands at this directory. Do not move these files into the shared migration directory.
 
-The audited Production database was observed with only `0001_create_requests.sql` in `d1_migrations`. Reconfirm live schema and migration history immediately before any execution; this document is not a substitute for that check.
+The audited Production database was observed with only `0001_create_requests.sql` in `d1_migrations`. Reconfirm live schema and migration history immediately before any CMS migration execution; this document is not a substitute for that check.
+
+## Production request-rate-limit repair
+
+On 3 Dec 2026, the Production public request and tracking handlers were returning a 503 when their rate-limit checks attempted to access missing D1 tables. The exact response from `functions/api/requests.js` is emitted when `checkSubmissionRateLimit` throws.
+
+The user verified the Production database identity before applying the repair:
+- Database: `yr-proservice-db`
+- UUID: `9bf690db-a74b-43e9-8c38-cc8bab18a9f1`
+- Region: APAC
+
+The following six schema objects were absent in the initial read-only `sqlite_master` query and were then created directly with a remote D1 SQL command:
+- `request_submission_attempts`
+- `request_tracking_attempts`
+- `idx_request_submission_ip_time`
+- `idx_request_submission_email_time`
+- `idx_request_tracking_ip_time`
+- `idx_request_tracking_email_time`
+
+A subsequent read-only `sqlite_master` query returned all six objects with definitions matching `migrations/0008_request_rate_limits.sql`. The verification query reported `rows_written: 0` and `changed_db: false`. No customer request rows were modified by the schema statements.
+
+This was a direct DDL repair, not an execution through Wrangler's migration runner. Do not assume it created a `d1_migrations` ledger entry; inspect the live ledger before any future migration reconciliation. Do not replay `0008` blindly: the objects already exist. The migration's old header and the historical statement below that it was Preview-only are no longer an accurate description of the live Production schema.
+
+After the repair, read-only GET requests to both `/api/requests` and `/api/track` returned HTTP 405 with the handlers' expected `Method not allowed.` JSON response. This confirms both routes are responding, but does not prove a valid POST submission or tracking lookup succeeds. No synthetic customer request was submitted. A genuine customer submission is still required to confirm the end-to-end POST path.
 
 ## Excluded migrations
 - `0004_request_status_history.sql`: independent request lifecycle feature.
 - `0005_page_section_recovery.sql`: Preview-only section recovery feature.
 - `0006_customer_request_access.sql` and `0007_customer_request_session_email.sql`: customer email-code/session feature; 0007 depends on 0006.
-- `0008_request_rate_limits.sql`: Preview-only storage; audited Production uses Durable Objects.
+- `0008_request_rate_limits.sql`: its schema is now present in both Preview (per the original guarded migration) and Production (by the separately documented direct DDL repair above). It is not part of the Production CMS migration pair.
 
 ## Critical metadata limitation
 Migration 0003 populates every existing page version with the *current* page title and route. Earlier versions did not store those values, so their historical metadata cannot be reconstructed. This is an accepted data-model limitation, not a faithful historical backfill.
 
 ## Execution model
-Do not use `wrangler d1 migrations apply` against the repository's shared `migrations/` directory for this release. These files are SQL scripts, not a Wrangler-managed migration directory with an established production ledger. Execution must be a dedicated, explicitly targeted D1 operation, in order, with a controlled ledger record only after each script's success has been independently verified.
+Do not use `wrangler d1 migrations apply` against the repository's shared `migrations/` directory for this CMS release. These files are SQL scripts, not a Wrangler-managed migration directory with an established Production ledger. Execution must be a dedicated, explicitly targeted D1 operation, in order, with a controlled ledger record only after each script's success has been independently verified.
 
 Before execution:
 1. Confirm account, database name and exact ID: `yr-proservice-db`, `9bf690db-a74b-43e9-8c38-cc8bab18a9f1`.
@@ -57,4 +80,4 @@ Do not copy Preview media or customer data as part of this schema release.
 - Existing request counts, request indexes, public request submission and tracking remain intact.
 
 ## Release boundaries
-This branch is a preparation artifact. No Production SQL, D1 writes, restore, R2 changes, Cloudflare configuration, deployment, or PR merge is performed by committing these files. A Production migration requires its own execution workflow, scoped credentials and preflight gates. The user has authorized independent judgment, but that does not make a failed preflight or incomplete recovery plan safe to bypass.
+This document covers the isolated Production CMS migration plan; those CMS migrations remain unapplied. The request-rate-limit repair above is a separate, completed direct DDL operation. No Production CMS migration, restore, R2 change, Cloudflare configuration change, deployment, or PR merge is implied by that repair. A Production CMS migration requires its own execution workflow, scoped credentials and preflight gates. The user has authorized independent judgment, but that does not make a failed preflight or incomplete recovery plan safe to bypass.
