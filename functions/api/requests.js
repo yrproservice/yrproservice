@@ -115,10 +115,16 @@ export async function onRequest({ request, env }) {
   }
 
   let body;
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 20_000) {
+    return json({ error: "The submitted form is too large." }, 413);
+  }
+
   try {
     const raw = await request.text();
-    if (raw.length > 20_000)
+    if (new TextEncoder().encode(raw).byteLength > 20_000) {
       return json({ error: "The submitted form is too large." }, 413);
+    }
     body = JSON.parse(raw);
   } catch {
     return json(

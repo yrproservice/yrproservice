@@ -118,6 +118,18 @@ test("request submission rejects malformed JSON and unsupported request types", 
   assert.equal(unsupported.status, 400);
 });
 
+test("request submission enforces the payload limit in UTF-8 bytes", async () => {
+  const rawBody = JSON.stringify({ extra: "😀".repeat(6000) });
+  assert.ok(rawBody.length < 20_000, "fixture must fit the old character-count limit");
+  assert.ok(new TextEncoder().encode(rawBody).byteLength > 20_000);
+
+  const response = await submitRequest({
+    request: postRequest({}, { rawBody }),
+    env: { DB: makeDb() },
+  });
+  assert.equal(response.status, 413);
+});
+
 test("service request validation requires contact details, a valid email and an allowed service", async () => {
   const missing = await submitRequest({
     request: postRequest({ requestType: "service", name: "Clinic" }),
