@@ -2,7 +2,7 @@ name: Production CMS Migration SQL Validation
 
 on:
   push:
-    branches: [production-cms-migration-plan]
+    branches: [main, production-cms-migration-plan]
     paths:
       - "migrations-production/**"
       - "tests/production-cms-migrations.test.js"
