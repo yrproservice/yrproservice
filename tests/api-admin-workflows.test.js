@@ -66,6 +66,27 @@ test.after(() => {
   globalThis.fetch = originalFetch;
 });
 
+
+test("Admin request status updates reject oversized streamed UTF-8 bodies without Content-Length", async () => {
+  const request = new Request("https://yrproservice.test/api/admin/requests", {
+    method: "PATCH",
+    headers: {
+      "Cf-Access-Jwt-Assertion": accessToken,
+      "Content-Type": "application/json",
+    },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('"😀".repeat(1000)'));
+        controller.close();
+      },
+    }),
+    duplex: "half",
+  });
+  const response = await updateRequest({ request, env: { ...adminConfig, DB: {} } });
+  assert.equal(response.status, 413);
+  assert.match((await response.json()).error, /too large/i);
+});
+
 function adminContext(path, body, env) {
   return {
     request: new Request(`https://yrproservice.test${path}`, {
