@@ -1,4 +1,5 @@
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
+import { readBodyWithinLimit } from "../../../_utils/read-body.js";
 
 const MAX_BODY_BYTES = 150_000;
 const PAGE_SIZE = 10;
@@ -127,10 +128,8 @@ export async function onRequestPost(context) {
   }
   let body;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-      return adminJson({ error: "Recovery request is too large." }, 413);
-    }
+    const raw = await readBodyWithinLimit(request, MAX_BODY_BYTES);
+    if (raw === null) return adminJson({ error: "Recovery request is too large." }, 413);
     body = JSON.parse(raw);
   } catch {
     return adminJson({ error: "Invalid JSON body." }, 400);

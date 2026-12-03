@@ -1,5 +1,6 @@
 import { validateSiteSetting } from "../../../_utils/cms-settings-validation.js";
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
+import { readBodyWithinLimit } from "../../../_utils/read-body.js";
 
 const KEY = /^[a-z0-9][a-z0-9._-]{1,79}$/;
 export async function onRequestGet(context) {
@@ -30,8 +31,8 @@ export async function onRequestPost(context) {
   }
   let body;
   try {
-    const raw = await context.request.text();
-    if (new TextEncoder().encode(raw).byteLength > 60000) return adminJson({ error: "Setting data is too large." }, 413);
+    const raw = await readBodyWithinLimit(context.request, 60000);
+    if (raw === null) return adminJson({ error: "Setting data is too large." }, 413);
     body = JSON.parse(raw);
   } catch { return adminJson({ error: "Invalid JSON body." }, 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) {

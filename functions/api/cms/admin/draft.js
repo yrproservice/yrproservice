@@ -1,4 +1,5 @@
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
+import { readBodyWithinLimit } from "../../../_utils/read-body.js";
 
 const CONFIG = {
   page: { table: "cms_pages", keyColumn: "page_key", versions: "cms_page_versions", foreignKey: "page_id", jsonColumn: "content_json", label: "page" },
@@ -21,8 +22,8 @@ export async function onRequestDelete(context) {
   }
   let body;
   try {
-    const raw = await request.text();
-    if (raw.length > 4096) return adminJson({ error: "Draft deletion request is too large." }, 413);
+    const raw = await readBodyWithinLimit(request, 4096);
+    if (raw === null) return adminJson({ error: "Draft deletion request is too large." }, 413);
     body = JSON.parse(raw);
   } catch { return adminJson({ error: "Submit valid JSON." }, 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) {

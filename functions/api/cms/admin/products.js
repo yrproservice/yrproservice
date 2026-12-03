@@ -1,4 +1,5 @@
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
+import { readBodyWithinLimit } from "../../../_utils/read-body.js";
 import { validateProductContent } from "../../../_utils/cms-content-validation.js";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,99}$/;
@@ -35,8 +36,8 @@ export async function onRequestPost(context) {
 
   let payload;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_BYTES) return adminJson({ error: "Product data is too large." }, 413);
+    const raw = await readBodyWithinLimit(request, MAX_BYTES);
+    if (raw === null) return adminJson({ error: "Product data is too large." }, 413);
     payload = JSON.parse(raw);
   } catch { return adminJson({ error: "Invalid JSON body." }, 400); }
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return adminJson({ error: "Invalid product data." }, 400);
