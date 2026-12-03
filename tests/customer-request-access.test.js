@@ -33,7 +33,8 @@ test("customer access rejects oversized streamed UTF-8 bodies without Content-Le
   assert.equal(response.status, 413);
   assert.match((await response.json()).error, /too large/i);
 });
-\ntest("customer email verification stays disabled until a private mailer is configured", async () => {
+
+test("customer email verification stays disabled until a private mailer is configured", async () => {
   const response = await requestCode({
     request: customerRequest("/api/customer/access/request-code", {
       method: "POST",
