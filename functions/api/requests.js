@@ -17,6 +17,29 @@ const ALLOWED_SERVICE_SLUGS = new Set([
   "compliance-safety-audits",
 ]);
 
+async function readBodyWithinLimit(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let byteLength = 0;
+  let raw = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      byteLength += value.byteLength;
+      if (byteLength > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return null;
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    return raw + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -121,8 +144,8 @@ export async function onRequest({ request, env }) {
   }
 
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > 20_000) {
+    const raw = await readBodyWithinLimit(request, 20_000);
+    if (raw === null) {
       return json({ error: "The submitted form is too large." }, 413);
     }
     body = JSON.parse(raw);
