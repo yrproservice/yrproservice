@@ -2,6 +2,7 @@
 -- Keep runtime request handlers free of schema mutations.
 -- Hashes are stored instead of raw client IP addresses or email addresses.
 -- Applied to Preview by the guarded Preview workflow. Production received a separate,
+-- documented direct DDL repair on 3 Dec 2026; do not replay blindly there.
 
 CREATE TABLE IF NOT EXISTS request_submission_attempts (
   id TEXT PRIMARY KEY,
