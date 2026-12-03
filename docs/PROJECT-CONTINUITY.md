@@ -5,7 +5,7 @@
 ## Repository and deployment
 
 - Repository: `yrproservice/yrproservice`; default branch `main`.
-- Current `main` head at this checkpoint: `0af528b60fd20b9015cc1b5cc9cd3618117be965`.
+- Current `main` head at this checkpoint: `5b2f697820f40d79e1111f47d32e2504e9fef85b`.
 - PR #2 was merged on 2 December 2026. PR #4 (Team role-card placeholder fix) was merged on 3 December 2026 as `baac4e00adb26a90cac82d149f2173b866443e04`.
 - PR #4 dedicated CI passed: `npm ci`, `npm audit --audit-level=high`, `npm test`, and `npm run build`.
 - No open pull requests were returned by the latest GitHub query.
