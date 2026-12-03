@@ -1,4 +1,5 @@
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
+import { readBodyWithinLimit } from "../../../_utils/read-body.js";
 import { detectImageDimensions, detectImageMime } from "../../../_utils/image-validation.js";
 
 function safeName(value) {
@@ -388,8 +389,8 @@ export async function onRequestPatch(context) {
   }
   let body;
   try {
-    const raw = await request.text();
-    if (raw.length > 4096) return adminJson({ error: "Media metadata request is too large." }, 413);
+    const raw = await readBodyWithinLimit(request, 4096);
+    if (raw === null) return adminJson({ error: "Media metadata request is too large." }, 413);
     body = JSON.parse(raw);
   } catch { return adminJson({ error: "Send valid JSON." }, 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
