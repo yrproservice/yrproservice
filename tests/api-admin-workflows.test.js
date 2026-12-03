@@ -239,6 +239,27 @@ function pageSaveContext(db) {
   );
 }
 
+test("CMS media upload rejects oversized Content-Length before parsing multipart data", async () => {
+  const request = new Request("https://yrproservice.test/api/cms/admin/media", {
+    method: "POST",
+    headers: {
+      "Cf-Access-Jwt-Assertion": accessToken,
+      "Content-Type": "multipart/form-data; boundary=test-boundary",
+      "Content-Length": String(12 * 1024 * 1024 + 64 * 1024 + 1),
+    },
+    body: new ReadableStream({
+      pull() { throw new Error("Oversized multipart body must not be read"); },
+    }),
+    duplex: "half",
+  });
+  const response = await uploadCmsMedia({
+    request,
+    env: { ...adminConfig, DB: {}, CMS_MEDIA: {} },
+  });
+  assert.equal(response.status, 413);
+  assert.match((await response.json()).error, /12 MB/i);
+});
+
 test("CMS page save reports a concurrent draft change as 409 after the D1 batch rolls back", async () => {
   const db = makeSQLiteD1();
   try {

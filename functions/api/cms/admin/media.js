@@ -1,5 +1,5 @@
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
-import { readBodyWithinLimit } from "../../../_utils/read-body.js";
+import { readBodyWithinLimit, readBytesWithinLimit } from "../../../_utils/read-body.js";
 import { detectImageDimensions, detectImageMime } from "../../../_utils/image-validation.js";
 
 function safeName(value) {
@@ -279,18 +279,31 @@ export async function onRequestGet(context) {
     return adminJson({ error: "Unable to load media library." }, 500);
   }
 }
+const MAX_MEDIA_FILE_BYTES = 12 * 1024 * 1024;
+const MAX_MEDIA_BODY_BYTES = MAX_MEDIA_FILE_BYTES + 64 * 1024;
+
 export async function onRequestPost(context) {
   const auth = await requireAdmin(context);
   if (!auth.ok) return auth.response;
   const { env, request } = context;
   if (!env.DB) return adminJson({ error: "CMS database is not configured." }, 503);
   if (!env.CMS_MEDIA) return adminJson({ error: "CMS media storage is not connected yet. Add the CMS_MEDIA R2 binding to the current Pages environment before uploading." }, 503);
+  const multipartType = request.headers.get("content-type") || "";
+  if (!multipartType.toLowerCase().startsWith("multipart/form-data;")) {
+    return adminJson({ error: "Upload a multipart form." }, 400);
+  }
+  let bodyBytes;
+  try { bodyBytes = await readBytesWithinLimit(request, MAX_MEDIA_BODY_BYTES); }
+  catch { return adminJson({ error: "Upload a multipart form." }, 400); }
+  if (bodyBytes === null) return adminJson({ error: "Upload must be 12 MB or smaller, including form data." }, 413);
   let form;
-  try { form = await request.formData(); } catch { return adminJson({ error: "Upload a multipart form." }, 400); }
+  try {
+    form = await new Response(bodyBytes, { headers: { "Content-Type": multipartType } }).formData();
+  } catch { return adminJson({ error: "Upload a multipart form." }, 400); }
   const file = form.get("file");
   if (!file || typeof file.arrayBuffer !== "function") return adminJson({ error: "Choose an image file." }, 400);
   if (file.size <= 0) return adminJson({ error: "The selected image is empty." }, 400);
-  if (file.size > 12 * 1024 * 1024) return adminJson({ error: "Image must be 12 MB or smaller." }, 413);
+  if (file.size > MAX_MEDIA_FILE_BYTES) return adminJson({ error: "Image must be 12 MB or smaller." }, 413);
   const originalFileName = String(file.name || "").trim();
   if (!originalFileName || originalFileName.length > 255 || /[\/\\\x00-\x1f\x7f]/.test(originalFileName)) {
     return adminJson({ error: "Original filename must be 1–255 characters and cannot contain path separators or control characters." }, 400);
