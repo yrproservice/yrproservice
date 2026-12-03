@@ -992,7 +992,7 @@ test("CMS media restore requires the original R2 object before changing the arch
   const result = await response.json();
 
   assert.equal(response.status, 409);
-  assert.match(result.error, /missing from Preview R2/i);
+  assert.match(result.error, /missing from CMS R2/i);
   assert.equal(db.batches.length, 0);
 });
 
