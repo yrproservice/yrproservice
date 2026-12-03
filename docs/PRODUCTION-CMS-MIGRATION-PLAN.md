@@ -42,6 +42,38 @@ After the repair, read-only GET requests to both `/api/requests` and `/api/track
 - `0006_customer_request_access.sql` and `0007_customer_request_session_email.sql`: customer email-code/session feature; 0007 depends on 0006.
 - `0008_request_rate_limits.sql`: its schema is now present in both Preview (per the original guarded migration) and Production (by the separately documented direct DDL repair above). It is not part of the Production CMS migration pair.
 
+## Read-only Production D1 preflight commands
+
+Run these from the repository root in PowerShell only after confirming the Cloudflare account context. Both commands below use `SELECT` only; they do not apply migrations, create objects, change the migration ledger, or read customer request contents.
+
+First inspect the CMS-related schema objects and the migration-ledger table definition:
+
+```powershell
+npx wrangler d1 execute yr-proservice-db --remote --command "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name LIKE 'cms_%' OR name IN ('d1_migrations', 'request_submission_attempts', 'request_tracking_attempts', 'idx_request_submission_ip_time', 'idx_request_submission_email_time', 'idx_request_tracking_ip_time', 'idx_request_tracking_email_time') ORDER BY type, name; SELECT name, type FROM sqlite_master WHERE name = 'd1_migrations'; SELECT cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('d1_migrations') ORDER BY cid;"
+```
+
+If the result confirms that `d1_migrations` exists and exposes a `name` column, inspect only its migration names (not application/customer rows):
+
+```powershell
+npx wrangler d1 execute yr-proservice-db --remote --command "SELECT name FROM d1_migrations ORDER BY name;"
+```
+
+Then inspect the expected CMS table columns. The query returns schema metadata only:
+
+```powershell
+npx wrangler d1 execute yr-proservice-db --remote --command "SELECT 'cms_pages' AS table_name, cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_pages') UNION ALL SELECT 'cms_page_versions', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_page_versions') UNION ALL SELECT 'cms_products', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_products') UNION ALL SELECT 'cms_product_versions', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_product_versions') UNION ALL SELECT 'cms_media', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_media') UNION ALL SELECT 'cms_site_settings', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_site_settings') UNION ALL SELECT 'cms_site_setting_versions', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_site_setting_versions') UNION ALL SELECT 'cms_audit_log', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_audit_log') UNION ALL SELECT 'cms_page_section_recovery', cid, name, type, notnull, dflt_value, pk FROM pragma_table_info('cms_page_section_recovery') ORDER BY table_name, cid;"
+```
+
+**Interpretation and stop conditions:**
+- Save the complete command output with the date, database name and UUID. Do not include customer row data.
+- If `d1_migrations` is absent, do not run the second command. Record that the ledger is absent and reconcile against the verified historical evidence.
+- If any CMS object, `title`/`route` metadata column, or recovery table is present, do not replay the corresponding SQL file. Partial presence is a reconciliation case, not permission to continue.
+- Compare the actual object definitions and columns with all three files in `migrations-production/`. A matching table name alone is not enough.
+- Do not write migration-ledger rows during inspection. Do not run `wrangler d1 migrations apply` or any migration SQL as part of this preflight.
+- If the output differs from the documented baseline, stop and prepare a schema-specific reconciliation plan before any Production mutation.
+
+These checks do not verify R2 configuration, backups, restore readiness, or API POST behavior.
+
 ## Critical metadata limitation
 Migration 0003 populates every existing page version with the *current* page title and route. Earlier versions did not store those values, so their historical metadata cannot be reconstructed. This is an accepted data-model limitation, not a faithful historical backfill.
 
