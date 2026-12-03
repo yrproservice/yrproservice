@@ -118,6 +118,34 @@ test("request submission rejects malformed JSON and unsupported request types", 
   assert.equal(unsupported.status, 400);
 });
 
+function streamedPost(url, rawBody) {
+  const bytes = new TextEncoder().encode(rawBody);
+  return new Request(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "203.0.113.10",
+    },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes);
+        controller.close();
+      },
+    }),
+    duplex: "half",
+  });
+}
+
+test("request submission stops reading an oversized streamed body without Content-Length", async () => {
+  const db = makeDb();
+  const response = await submitRequest({
+    request: streamedPost("https://yrproservice.test/api/requests", JSON.stringify({ extra: "x".repeat(25_000) })),
+    env: { DB: db },
+  });
+  assert.equal(response.status, 413);
+  assert.equal(db.statements.length, 0);
+});
+
 test("request submission enforces the payload limit in UTF-8 bytes", async () => {
   const rawBody = JSON.stringify({ extra: "😀".repeat(6000) });
   assert.ok(rawBody.length < 20_000, "fixture must fit the old character-count limit");
@@ -322,6 +350,16 @@ test("tracking requires JSON POST and rejects malformed or cross-origin requests
     env: { DB: makeDb() },
   });
   assert.equal(crossSite.status, 403);
+});
+
+test("tracking stops reading an oversized streamed body without Content-Length", async () => {
+  const db = makeDb();
+  const response = await trackRequest({
+    request: streamedPost("https://yrproservice.test/api/track", JSON.stringify({ reference: "A", email: "x@y.com", extra: "x".repeat(10_000) })),
+    env: { DB: db },
+  });
+  assert.equal(response.status, 413);
+  assert.equal(db.statements.length, 0);
 });
 
 test("tracking rejects oversized JSON bodies", async () => {
