@@ -5,7 +5,7 @@
 ## Repository and deployment
 
 - Repository: `yrproservice/yrproservice`; default branch `main`.
-- Current `main` head at this checkpoint: `f95c87a1d99c9dc87dd59b4a073f5e068bedee5c`.
+- Current `main` head at this checkpoint: `ee8be8eaa500a0487f1b45128bc62374749014ed`.
 - PR #2 was merged on 2 December 2026. PR #4 (Team role-card placeholder fix) was merged on 3 December 2026 as `baac4e00adb26a90cac82d149f2173b866443e04`.
 - PR #5 (allow Team page publication with unapproved/absent role photos) was merged on 3 December 2026 as `8f0a12dabd0f3e1deb0d250fb676d7631aa8b7a2`. Dedicated CI [#47065381279](https://github.com/yrproservice/yrproservice/actions/runs/47065381279) passed dependency audit, automated tests (including five new Team publish-validation regression tests), and production build.
 - PR #4 dedicated CI passed: `npm ci`, `npm audit --audit-level=high`, `npm test`, and `npm run build`.
@@ -21,6 +21,9 @@
 - Product detail checks: Signo T100 and Mocom M10 use the separate chair-request action, not Product Cart. Westcode M-L530 exposes Add to Cart. Dental Chair Installation detail and Product Cart rendered.
 - `/track-request` shows an individual reference+email form. Its notice says email-based request history is unavailable; source confirms individual reference tracking POSTs to `/api/track`. Do not describe all tracking as disabled.
 - Full narrow-mobile verification was performed for Team only; other routes were checked in the browser's default viewport. No valid tracking lookup, admin login, or Production CMS mutation was performed.
+
+
+- Additional read-only Production responsive smoke test (3 Dec): /products and /track-request were observed at 375px without horizontal overflow; /services, /service-request, /quote and /dental-chair-request showed no horizontal overflow at the reported desktop widths. The automation could not lock a 390px viewport across routes. One initial homepage pass reported overflow at 1280–1715px, but a follow-up DOM/layout inspection found no overflow and could not identify an offending element. Treat homepage overflow as **inconclusive/unreproduced**, not a confirmed defect or a confirmed mobile pass.
 
 ## Production CMS and data state
 
