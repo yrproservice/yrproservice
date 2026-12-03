@@ -11,7 +11,7 @@ CMS_MEDIA_PUBLIC_BASE = "https://pub-f6a1ff8c767642e5a54cab5ff74219bf.r2.dev"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "yr-pro-service-db"
+database_name = "yr-proservice-db"
 database_id = "9bf690db-a74b-43e9-8c38-cc8bab18a9f1"
 
 [[env.production.r2_buckets]]
