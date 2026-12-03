@@ -76,7 +76,7 @@ test("Admin request status updates reject oversized streamed UTF-8 bodies withou
     },
     body: new ReadableStream({
       start(controller) {
-        controller.enqueue(new TextEncoder().encode('"😀".repeat(1000)'));
+        controller.enqueue(new TextEncoder().encode("😀".repeat(1000)));
         controller.close();
       },
     }),
