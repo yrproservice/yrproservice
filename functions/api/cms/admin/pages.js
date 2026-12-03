@@ -1,4 +1,5 @@
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
+import { readBodyWithinLimit } from "../../../_utils/read-body.js";
 import { validatePageContent, validatePageRoute } from "../../../_utils/cms-content-validation.js";
 
 const KEY_PATTERN = /^[a-z0-9][a-z0-9-]{1,59}$/;
@@ -162,8 +163,10 @@ function addRecoveryResolutionStatements(db, statements, recoveryEntryIds, {
 async function readBody(request) {
   const type = request.headers.get("content-type") || "";
   if (!type.toLowerCase().includes("application/json")) return { error: "Submit JSON data.", status: 415 };
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > MAX_CONTENT_BYTES) return { error: "Page content is too large.", status: 413 };
+  let raw;
+  try { raw = await readBodyWithinLimit(request, MAX_CONTENT_BYTES); }
+  catch { return { error: "Invalid JSON body.", status: 400 }; }
+  if (raw === null) return { error: "Page content is too large.", status: 413 };
   try {
     const body = JSON.parse(raw);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error();
