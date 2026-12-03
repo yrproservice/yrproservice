@@ -1,6 +1,6 @@
 # YR Proservice Production Release-Readiness Audit — 25 November 2026
 
-Status: **Read-only audit in progress — no Production or Cloudflare changes performed**
+Historical baseline: the findings below describe the repository and release state reviewed on 25 November 2026. See the 3 December 2026 status addendum at the end for corrections and current GitHub/Production observations.
 
 Repository: `yrproservice/yrproservice`  
 Branch reviewed: `cms-development`  
@@ -113,3 +113,40 @@ On 25 November 2026, the user confirmed that the authenticated Preview CMS Media
 **Production release is not yet ready to execute based on the evidence reviewed here.** The concrete repository-level blocker is the missing Production CMS R2 binding/public base. Other important Production facts—especially database schema, account backup settings, and actual bucket configuration—remain unverified rather than presumed absent.
 
 Continue with read-only review and Preview acceptance. Do not deploy, migrate, write Production data, alter Cloudflare configuration, merge PR #2, or rewrite branch history without separate explicit approval.
+
+
+## 11. Status addendum — 3 December 2026
+
+This addendum supersedes earlier statements in this historical audit where the repository or release state has since changed. It does not imply that Production CMS migrations, R2 media operations, or a Production deployment have been completed.
+
+### Git and merge state
+
+- PR #2 was merged on 2 December 2026. GitHub reports it closed and merged; merge commit: `7779af60f21734f4b579edf15b576d4da1fb7ce6`.
+- The latest `main` head inspected on 3 December is `cdee1f58c5b0e9de0dff3c562bf1cc22a18a5576`.
+- The `Production CMS Migration SQL Validation` workflow passed on that exact `main` commit (run [#8](https://github.com/yrproservice/yrproservice/actions/runs/47036693741)). It validates SQL against a synthetic database and runs the regression suite; it is not a Production migration or deployment.
+- The branches remain divergent from current `main`: `cms-development` is 1,511 commits ahead and 16 behind; `production-candidate-2026-12-01` is 2 ahead and 16 behind; `production-release` is 1 ahead and 19 behind. Do not deploy or merge any of these branches without first reviewing and reconciling their history and exact file differences.
+- The inspected branch metadata reports `main` and these named branches as unprotected. The PR merge did not add branch protection or required checks.
+- The repository's current Actions workflow set has no Production Pages deployment workflow. Cloudflare Pages may deploy from its connected Git integration, but the exact Git commit currently served by Production was not independently matched to a deployment record in this review.
+
+### Live Production observations
+
+- A fresh public fetch of `https://yrproservice.pages.dev/` succeeded and returned the YR Proservice Dental Equipment homepage.
+- Read-only GET probes of `/api/requests` and `/api/track` returned HTTP 405, consistent with the handlers being POST-only. This is not proof that a valid customer POST or tracking lookup succeeds.
+- The separate Production request-rate-limit schema repair is documented in `PRODUCTION-CMS-MIGRATION-PLAN.md`. Its six tables/indexes were created and subsequently verified; no synthetic customer request was submitted. Genuine POST end-to-end verification remains outstanding.
+
+### Production R2 configuration correction
+
+- Current `main` `wrangler.toml` now declares the Production `CMS_MEDIA` binding to `yrproservice-cms-production` and sets `CMS_MEDIA_PUBLIC_BASE` to an HTTPS `r2.dev` host. This corrects the repository-level finding in Section 3 that those declarations were absent at the 25 November reviewed head.
+- A fetch of the configured public host at its root returned HTTP 404. A bucket root is not an object key, so this neither proves nor disproves that object delivery works.
+- The actual deployed Pages binding, bucket contents, CORS/public-access behavior, object-level retrieval, and Production R2 backup/restore were not verified. The source declaration must not be described as successful live configuration or media acceptance.
+
+### Production CMS migration scope
+
+- The current `migrations-production/` directory contains three CMS migrations: `0002_production_cms_foundation.sql`, `0003_production_page_metadata.sql`, and `0004_production_page_section_recovery.sql`.
+- The previous migration-plan document described only the first two files. That documentation has been corrected in the 3 December follow-up commit.
+- No live Production D1 schema or migration-ledger query was performed as part of this addendum. Therefore the current application state of all three Production CMS migrations remains unverified. Do not replay them or assume they are absent; inspect the live schema and ledger first and reconcile any partial state.
+- The successful run #8 above is synthetic SQL validation only. It does not establish that any of these three migrations has run on Production.
+
+### Current release decision
+
+The public Production homepage is responding, PR #2 is merged, and the Production request-rate-limit schema repair is verified. Those facts do **not** establish full Production CMS release readiness. Still outstanding are genuine customer POST verification, live Production D1 migration-state inspection, confirmation of the deployed R2 binding and object-level delivery, a D1 + R2 backup/restore rehearsal, and an exact-commit Production deployment verification. No further Production database mutation, R2 upload, Cloudflare setting change, or deployment was performed during this addendum.
