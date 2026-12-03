@@ -2673,6 +2673,25 @@ h6 {
   height: 100%;
   object-fit: cover;
 }
+.about-person-image-placeholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #eaf6fd 0%, #f5f7fa 100%);
+}
+.about-person-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--yr-navy);
+}
+.about-person-placeholder strong {
+  font: 800 42px Montserrat, sans-serif;
+  letter-spacing: -0.08em;
+}
+.about-person-placeholder span {
+  font: 700 9px Inter, sans-serif;
+  letter-spacing: 0.12em;
+}
 .about-person-copy {
   padding: 15px;
 }
