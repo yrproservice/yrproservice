@@ -96,9 +96,32 @@ export async function readJsonBody(request, maxBytes = 3000) {
   if (!contentType.toLowerCase().includes("application/json")) {
     return { ok: false, response: customerJson({ error: "Submit the form using the website." }, 415) };
   }
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > maxBytes) {
+    return { ok: false, response: customerJson({ error: "Submitted data is too large." }, 413) };
+  }
+  const reader = request.body?.getReader();
+  const decoder = new TextDecoder();
+  let byteLength = 0;
+  let raw = "";
   try {
-    const raw = await request.text();
-    if (raw.length > maxBytes) return { ok: false, response: customerJson({ error: "Submitted data is too large." }, 413) };
+    if (reader) {
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          byteLength += value.byteLength;
+          if (byteLength > maxBytes) {
+            try { await reader.cancel(); } catch {}
+            return { ok: false, response: customerJson({ error: "Submitted data is too large." }, 413) };
+          }
+          raw += decoder.decode(value, { stream: true });
+        }
+        raw += decoder.decode();
+      } finally {
+        reader.releaseLock();
+      }
+    }
     const body = JSON.parse(raw);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid body");
     return { ok: true, body };

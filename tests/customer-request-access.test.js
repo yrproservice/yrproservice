@@ -16,6 +16,24 @@ function customerRequest(path, { method = "GET", body, origin = "https://yrprose
   });
 }
 
+
+test("customer access rejects oversized streamed UTF-8 bodies without Content-Length", async () => {
+  const request = new Request("https://yrproservice.test/api/customer/access/verify", {
+    method: "POST",
+    headers: { Origin: "https://yrproservice.test", "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("😀".repeat(400)));
+        controller.close();
+      },
+    }),
+    duplex: "half",
+  });
+  const response = await verifyCode({ request, env: { DB: {} } });
+  assert.equal(response.status, 413);
+  assert.match((await response.json()).error, /too large/i);
+});
+
 test("customer email verification stays disabled until a private mailer is configured", async () => {
   const response = await requestCode({
     request: customerRequest("/api/customer/access/request-code", {

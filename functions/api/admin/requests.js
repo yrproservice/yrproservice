@@ -1,5 +1,28 @@
 import { adminJson, requireAdmin } from "../../_utils/admin-auth.js";
 
+async function readBodyWithinLimit(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let byteLength = 0;
+  let raw = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      byteLength += value.byteLength;
+      if (byteLength > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return null;
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    return raw + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 const ALLOWED_STATUSES = new Set([
   "received",
   "in_review",
@@ -140,8 +163,11 @@ export async function onRequestPatch(context) {
 
   let body;
   try {
-    const raw = await request.text();
-    if (raw.length > 3000)
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 3000)
+      return adminJson({ error: "Submitted data is too large." }, 413);
+    const raw = await readBodyWithinLimit(request, 3000);
+    if (raw === null)
       return adminJson({ error: "Submitted data is too large." }, 413);
     body = JSON.parse(raw);
   } catch {
