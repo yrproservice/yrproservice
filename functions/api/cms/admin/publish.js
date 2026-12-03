@@ -4,6 +4,7 @@ import { validatePageMediaReferences } from "../../../_utils/cms-page-media-vali
 import { validatePageDestinations, validateSettingDestinations } from "../../../_utils/cms-route-validation.js";
 import { validatePageContent, validatePageRoute, validateProductContent, validateTeamPublishApproval } from "../../../_utils/cms-content-validation.js";
 import { adminJson, requireAdmin } from "../../../_utils/admin-auth.js";
+import { readBodyWithinLimit } from "../../../_utils/read-body.js";
 
 function clean(value, max = 100) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -23,8 +24,8 @@ export async function onRequestPost(context) {
 
   let body;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > 4000) return adminJson({ error: "Submitted data is too large." }, 413);
+    const raw = await readBodyWithinLimit(request, 4000);
+    if (raw === null) return adminJson({ error: "Submitted data is too large." }, 413);
     body = JSON.parse(raw);
   } catch { return adminJson({ error: "Invalid JSON body." }, 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return adminJson({ error: "Invalid JSON body." }, 400);
