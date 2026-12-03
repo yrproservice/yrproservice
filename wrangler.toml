@@ -7,11 +7,16 @@ compatibility_date = "2026-10-16"
 ACCESS_AUD = "e146bf36a1dd4d895c0f772288e2af1713bcf8b4e23a2c3ae01c69879f20cdf9"
 ACCESS_TEAM_DOMAIN = "yr-proservice.cloudflareaccess.com"
 ADMIN_EMAILS = "yr.proservice@gmail.com"
+CMS_MEDIA_PUBLIC_BASE = "https://pub-f6a1ff8c767642e5a54cab5ff74219bf.r2.dev"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "yr-proservice-db"
+database_name = "yr-pro-service-db"
 database_id = "9bf690db-a74b-43e9-8c38-cc8bab18a9f1"
+
+[[env.production.r2_buckets]]
+binding = "CMS_MEDIA"
+bucket_name = "yrproservice-cms-production"
 
 [env.preview.vars]
 ACCESS_AUD = "e146bf36a1dd4d895c0f772288e2af1713bcf8b4e23a2c3ae01c69879f20cdf9"
@@ -22,7 +27,7 @@ CMS_RECOVERY_RETENTION_ENABLED = "true"
 
 [[env.preview.d1_databases]]
 binding = "DB"
-database_name = "yr-proservice-test-db"
+database_name = "yr-pro-service-test-db"
 database_id = "7fca4ad0-3baa-4148-ad28-bfd2ef416c16"
 
 [[env.preview.r2_buckets]]
