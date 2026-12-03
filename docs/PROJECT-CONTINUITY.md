@@ -5,7 +5,7 @@
 ## Repository and deployment
 
 - Repository: `yrproservice/yrproservice`; default branch `main`.
-- Current `main` head at this checkpoint: `8f0a12dabd0f3e1deb0d250fb676d7631aa8b7a2`.
+- Current `main` head at this checkpoint: `f95c87a1d99c9dc87dd59b4a073f5e068bedee5c`.
 - PR #2 was merged on 2 December 2026. PR #4 (Team role-card placeholder fix) was merged on 3 December 2026 as `baac4e00adb26a90cac82d149f2173b866443e04`.
 - PR #5 (allow Team page publication with unapproved/absent role photos) was merged on 3 December 2026 as `8f0a12dabd0f3e1deb0d250fb676d7631aa8b7a2`. Dedicated CI [#47065381279](https://github.com/yrproservice/yrproservice/actions/runs/47065381279) passed dependency audit, automated tests (including five new Team publish-validation regression tests), and production build.
 - PR #4 dedicated CI passed: `npm ci`, `npm audit --audit-level=high`, `npm test`, and `npm run build`.
@@ -35,7 +35,7 @@
 
 ## Remaining release blockers — do not mark complete
 
-1. **Production CMS content publication:** Home and Services drafts still need deliberate publication through authenticated CMS actions. The Team publish validator now permits unapproved/absent photos to render as neutral placeholders while strictly validating any photo marked approved; the existing Team draft can now be published without staff photos, but it has not yet been published. Do not publish Testing or unverified staff photos. Public fallback pages are live.
+1. **Production CMS content publication:** Home and Services drafts still need deliberate publication through authenticated CMS actions. PR #5 removes the Team photo-approval publishing blocker: unapproved/absent photos render as placeholders, while any photo marked approved must pass URL and exact-approval matching. The Team draft can now be published without staff photos but has not been published. Live Production `/api/cms/public/pages?key=team` still returns 404 `Published page not found`; `/team` safely renders fallback content with all four role cards.  The Team publish validator now permits unapproved/absent photos to render as neutral placeholders while strictly validating any photo marked approved; the existing Team draft can now be published without staff photos, but it has not yet been published. Do not publish Testing or unverified staff photos. Public fallback pages are live.
 2. **Disaster recovery:** no independent Production D1 export, full Production R2 object copy/manifest, or isolated combined D1+R2 restore rehearsal has been completed. Recovery bucket `yrproservice-cms-recovery` was last observed empty.
 3. **Tracking feature scope:** individual reference+email tracking is implemented in source; email-based request history is unavailable until its mailer/session integration is configured and tested.
 4. **Valid customer POST acceptance:** do not create a fake customer request. A real customer submission or controlled isolated test environment is required for end-to-end POST acceptance.
