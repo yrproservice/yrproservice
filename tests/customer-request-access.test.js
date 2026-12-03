@@ -23,7 +23,7 @@ test("customer access rejects oversized streamed UTF-8 bodies without Content-Le
     headers: { Origin: "https://yrproservice.test", "Content-Type": "application/json" },
     body: new ReadableStream({
       start(controller) {
-        controller.enqueue(new TextEncoder().encode('"😀".repeat(400)'));
+        controller.enqueue(new TextEncoder().encode("😀".repeat(400)));
         controller.close();
       },
     }),
