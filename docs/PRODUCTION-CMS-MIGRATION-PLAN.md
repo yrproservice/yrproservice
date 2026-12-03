@@ -1,11 +1,12 @@
 # Production CMS migration plan
 
-Status: the Production CMS migrations in this directory remain prepared for isolated review and **have not been applied to Production**. A separate Production request-rate-limit schema repair was applied and verified on 3 Dec 2026; see [Production request-rate-limit repair](#production-request-rate-limit-repair).
+Status: this directory contains three Production-only CMS migrations (`0002`–`0004`). Their application state has **not been re-queried from Production D1 during the 3 Dec 2026 review**; treat them as unverified until a live read-only schema and migration-ledger inspection establishes the state. A separate Production request-rate-limit schema repair was applied and verified on 3 Dec 2026; see [Production request-rate-limit repair](#production-request-rate-limit-repair).
 
 ## Scope
-This directory contains the Production-only CMS schema pair:
+This directory contains three Production-only CMS schema migrations:
 1. `0002_production_cms_foundation.sql` — CMS page, product, media, settings and audit tables.
 2. `0003_production_page_metadata.sql` — page-version title/route columns, current-metadata backfill and route/state index.
+3. `0004_production_page_section_recovery.sql` — persistent CMS removed-section recovery table and page/status index.
 
 These files are deliberately outside `migrations/`. Do not point Preview workflows or generic Wrangler migration commands at this directory. Do not move these files into the shared migration directory.
 
@@ -35,8 +36,9 @@ This was a direct DDL repair, not an execution through Wrangler's migration runn
 After the repair, read-only GET requests to both `/api/requests` and `/api/track` returned HTTP 405 with the handlers' expected `Method not allowed.` JSON response. This confirms both routes are responding, but does not prove a valid POST submission or tracking lookup succeeds. No synthetic customer request was submitted. A genuine customer submission is still required to confirm the end-to-end POST path.
 
 ## Excluded migrations
-- `0004_request_status_history.sql`: independent request lifecycle feature.
-- `0005_page_section_recovery.sql`: Preview-only section recovery feature.
+- `0004_request_status_history.sql`: shared migration for the separate request lifecycle feature; distinct from `migrations-production/0004_production_page_section_recovery.sql`.
+- `migrations-production/0004_production_page_section_recovery.sql`: Production CMS section-recovery companion migration, part of this plan.
+- `0005_page_section_recovery.sql`: Preview-only section recovery migration.
 - `0006_customer_request_access.sql` and `0007_customer_request_session_email.sql`: customer email-code/session feature; 0007 depends on 0006.
 - `0008_request_rate_limits.sql`: its schema is now present in both Preview (per the original guarded migration) and Production (by the separately documented direct DDL repair above). It is not part of the Production CMS migration pair.
 
@@ -61,13 +63,15 @@ The scripts use `CREATE TABLE/INDEX IF NOT EXISTS` for foundation objects, but a
 ## Rollback
 There are no safe down-migrations. Do not drop CMS tables as a rollback. If recovery is required, stop CMS writes, preserve forensic state, and restore the verified pre-change D1 backup using a rehearsed procedure. A point-in-time restore can discard writes made after the chosen timestamp; coordinate and verify the recovery point before using it.
 
-## R2 prerequisite (separate from D1)
+## R2 binding and public-delivery verification (separate from D1)
+The current `main` version of `wrangler.toml` declares a Production `CMS_MEDIA` R2 binding to `yrproservice-cms-production` and sets `CMS_MEDIA_PUBLIC_BASE` to an HTTPS `r2.dev` host. This corrects the earlier repository-level finding that those declarations were absent. It is configuration in source control, not proof that the deployed Pages environment has the binding, that the bucket is populated, or that an object can be retrieved.
+
 Before enabling CMS R2 uploads or publishing R2-backed media:
-- create/use a dedicated Production CMS bucket (not Preview and not inventory media);
-- configure the Production `CMS_MEDIA` binding;
-- configure `CMS_MEDIA_PUBLIC_BASE` to the intended HTTPS public host;
+- verify the actual Production Pages environment has the `CMS_MEDIA` binding attached to the intended bucket (not Preview and not inventory media);
+- verify the configured public host is enabled and can retrieve a known test object; a 404 at the bucket root is not an object-level test;
 - verify public access/CORS policy and test a synthetic non-customer image;
-- verify D1 metadata, R2 object key/size and public URL agree.
+- verify D1 metadata, R2 object key/size and public URL agree;
+- include the Production bucket in a tested backup/restore procedure.
 Do not copy Preview media or customer data as part of this schema release.
 
 ## Post-change checks
