@@ -1,8 +1,8 @@
 /**
- * Read a request body incrementally and stop as soon as its UTF-8 byte limit
+ * Read a request body incrementally and stop as soon as its byte limit
  * is exceeded. Returns null for an oversized body.
  */
-export async function readBodyWithinLimit(request, maxBytes) {
+export async function readBytesWithinLimit(request, maxBytes) {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) {
     throw new TypeError("maxBytes must be a non-negative safe integer");
   }
@@ -12,10 +12,9 @@ export async function readBodyWithinLimit(request, maxBytes) {
     return null;
   }
   const reader = request.body?.getReader();
-  if (!reader) return "";
-  const decoder = new TextDecoder();
+  if (!reader) return new Uint8Array();
+  const chunks = [];
   let byteLength = 0;
-  let raw = "";
   try {
     while (true) {
       const { done, value } = await reader.read();
@@ -25,10 +24,21 @@ export async function readBodyWithinLimit(request, maxBytes) {
         try { await reader.cancel(); } catch {}
         return null;
       }
-      raw += decoder.decode(value, { stream: true });
+      chunks.push(value);
     }
-    return raw + decoder.decode();
   } finally {
     reader.releaseLock();
   }
+  const bytes = new Uint8Array(byteLength);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+export async function readBodyWithinLimit(request, maxBytes) {
+  const bytes = await readBytesWithinLimit(request, maxBytes);
+  return bytes === null ? null : new TextDecoder().decode(bytes);
 }
