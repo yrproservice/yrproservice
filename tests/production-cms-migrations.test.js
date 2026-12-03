@@ -32,6 +32,7 @@ test("Production CMS migration pair preserves request data and supplies page met
       VALUES(?,?,1,'published','{}')`).run("version-home", "page-home");
 
     db.exec(read("../migrations-production/0003_production_page_metadata.sql"));
+    db.exec(read("../migrations-production/0004_production_page_section_recovery.sql"));
 
     const metadata = db.prepare(
       "SELECT title, route FROM cms_page_versions WHERE id = ?"
@@ -44,7 +45,8 @@ test("Production CMS migration pair preserves request data and supplies page met
 
     const expectedTables = [
       "cms_pages", "cms_page_versions", "cms_products", "cms_product_versions",
-      "cms_media", "cms_site_settings", "cms_site_setting_versions", "cms_audit_log"
+      "cms_media", "cms_site_settings", "cms_site_setting_versions", "cms_audit_log",
+      "cms_page_section_recovery"
     ];
     const tableRows = db.prepare(
       "SELECT name FROM sqlite_master WHERE type='table'"
@@ -56,6 +58,9 @@ test("Production CMS migration pair preserves request data and supplies page met
     ).get().count, 0);
     assert.equal(db.prepare(
       "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='index' AND name='idx_cms_page_versions_route_state'"
+    ).get().count, 1);
+    assert.equal(db.prepare(
+      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='index' AND name='idx_cms_page_section_recovery_page_status'"
     ).get().count, 1);
     assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
     assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
