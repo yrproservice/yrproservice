@@ -218,3 +218,35 @@ The user inspected the Cloudflare dashboard Settings page for `yrproservice-cms-
 These are user-reported dashboard observations, not an independent API inspection. The bucket is not publicly exposed through either a custom domain or the R2 development URL. No CORS policy is currently configured; do not add one unless a specific browser-based recovery workflow requires it. The multipart-abort rule applies to incomplete multipart uploads and is not a completed-object backup retention policy. No bucket lock is currently configured; do not add one until object overwrite, restore, and cleanup behavior has been designed and tested.
 
 Recovery R2 access settings are acceptable for the planned private recovery destination at this stage. The bucket remains empty/unverified until an actual backup is written and independently checked. No backup, object copy, restore, or Production operation was performed as part of this verification.
+
+
+## 12. Production resource and recovery checkpoint — 3 December 2026
+
+This section supersedes earlier resource-status statements in sections 1, 2, and 10 where they described Production CMS R2 as unconfigured. It does not change the recovery plan's status: **no independent Production D1 backup, R2 copy, or isolated D1+R2 restore rehearsal has been completed.**
+
+### Production D1
+
+- Database: `yr-proservice-db`
+- UUID: `9bf690db-a74b-43e9-8c38-cc8bab18a9f1`
+- Region: APAC
+- Latest read-only migration-ledger inspection: `0001_create_requests.sql`, `0002_production_cms_foundation.sql`, and `0003_production_page_metadata.sql`.
+- The `cms_page_section_recovery` table and index match `0004_production_page_section_recovery.sql`; that migration is intentionally not recorded in `d1_migrations`. Do not insert a ledger row or replay it.
+- The request submission/tracking rate-limit tables and indexes were created separately by direct DDL and verified. This is schema repair, not a backup.
+
+### Production R2
+
+- Bucket: `yrproservice-cms-production`.
+- Production Pages configuration declares `CMS_MEDIA` bound to this bucket and `CMS_MEDIA_PUBLIC_BASE` set to the configured R2 public host.
+- One active `cms_media` record was verified against its R2 object. The object is a JPEG, 66,991 bytes; an object-level HEAD returned HTTP 200, and a downloaded copy passed byte-size and JPEG-signature checks.
+- This verifies one object and its public delivery path only. It does not establish that every D1 media record has a matching object, that the bucket is fully backed up, or that a restore can be completed.
+
+### Recovery destination and outstanding work
+
+- Recovery R2 bucket: `yrproservice-cms-recovery`; it was last observed empty.
+- Preview R2 bucket: `yrproservice-cms-preview`; it was last observed with 3 objects (73.9 kB).
+- The separate `yrproservice-inventory-media` bucket belongs to the inventory system and must not be used for CMS recovery.
+- No Production D1 export, independent Production R2 object copy, reconciled media manifest, or D1+R2 restore rehearsal has been performed.
+- Cloudflare account-level Production Time Travel retention/settings and R2 bucket-lock/versioning settings remain unverified.
+- No Cloudflare API token or GitHub secret has been created for the backup operation. The previous permission review found that the native D1 export path requires D1 Write permission; do not substitute a broad account-wide token or reuse a Preview-scoped credential.
+
+**Release gate:** keep the combined D1+R2 backup and isolated restore rehearsal open. Do not claim disaster-recovery readiness from the one-object delivery test, the Preview retention workflow, or the CMS media archive/restore feature. The next safe action is to establish an approved least-privilege Production D1 export credential and isolated recovery procedure, then capture and verify a consistent D1+R2 recovery set without targeting the live Production database for restore.
