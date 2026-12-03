@@ -103,7 +103,7 @@ test("request rate-limit migration creates the schema required by both public ha
     ).all().map((row) => row.name);
     assert.deepEqual(indexes, expectedIndexes);
 
-    assert.deepEqual(db.prepare("PRAGMA integrity_check").get(), { integrity_check: "ok" });
+    assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
   } finally {
     db.close();
   }
