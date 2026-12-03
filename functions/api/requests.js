@@ -91,6 +91,14 @@ export async function onRequest({ request, env }) {
     return json({ error: "Method not allowed." }, 405);
   }
 
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return json({ error: "Cross-origin request submissions are not allowed." }, 403);
+  }
+  if ((request.headers.get("Sec-Fetch-Site") || "").toLowerCase() === "cross-site") {
+    return json({ error: "Cross-origin request submissions are not allowed." }, 403);
+  }
+
   if (!env.DB) {
     return json(
       {

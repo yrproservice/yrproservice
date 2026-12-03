@@ -46,6 +46,7 @@ function postRequest(body, options = {}) {
     headers: {
       "Content-Type": options.contentType || "application/json",
       "CF-Connecting-IP": "203.0.113.10",
+      ...(options.headers || {}),
     },
     body: method === "GET" || method === "HEAD"
       ? undefined
@@ -79,6 +80,28 @@ test("request submission rejects unsupported methods and non-JSON bodies", async
     env: { DB: makeDb() },
   });
   assert.equal(contentType.status, 415);
+});
+
+test("request submission rejects cross-origin and cross-site requests before touching storage", async () => {
+  for (const headers of [
+    { Origin: "https://attacker.example" },
+    { "Sec-Fetch-Site": "cross-site" },
+  ]) {
+    const db = makeDb();
+    const response = await submitRequest({
+      request: postRequest({
+        requestType: "service",
+        name: "Clinic",
+        phone: "0123456789",
+        email: "clinic@example.com",
+        service: "dental-chair-installation",
+        message: "Please contact us.",
+      }, { headers }),
+      env: { DB: db },
+    });
+    assert.equal(response.status, 403);
+    assert.equal(db.statements.length, 0);
+  }
 });
 
 test("request submission rejects malformed JSON and unsupported request types", async () => {
