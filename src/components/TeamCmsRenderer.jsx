@@ -109,21 +109,25 @@ function TeamSection({ sectionKey, data, design, navigate }) {
       <div className="container">
         <div className="about-people-heading"><p className="eyebrow">{people.eyebrow}</p><h2>{people.title}</h2><p>{people.description}</p></div>
         <div className="about-people-grid">
-          {(people.items || [])
-            .map((item, originalIndex) => ({ item, originalIndex }))
-            .filter(({ item }) =>
-              item?.approvedForPublication === true &&
+          {(people.items || []).map((item, originalIndex) => {
+            const imageApproved = item?.approvedForPublication === true &&
               typeof item.image === "string" &&
               item.image.trim() &&
-              item.approvedImageUrl === item.image
-            )
-            .map(({ item, originalIndex }) => (
+              item.approvedImageUrl === item.image;
+            return (
               <article
                 className={`about-person person-${originalIndex + 1}`}
-                key={item.title}
+                key={item.title || originalIndex}
               >
-                <div className="about-person-image">
-                  <img src={item.image} alt={item.imageAlt || ""} />
+                <div className={`about-person-image${imageApproved ? "" : " about-person-image-placeholder"}`}>
+                  {imageApproved ? (
+                    <img src={item.image} alt={item.imageAlt || ""} />
+                  ) : (
+                    <div className="about-person-placeholder" aria-label="YR Proservice team role placeholder">
+                      <strong>YR</strong>
+                      <span>YR PROSERVICE</span>
+                    </div>
+                  )}
                 </div>
                 <div className="about-person-copy">
                   <span>0{originalIndex + 1}</span>
@@ -131,7 +135,8 @@ function TeamSection({ sectionKey, data, design, navigate }) {
                   <p>{item.text}</p>
                 </div>
               </article>
-            ))}
+            );
+          })}
         </div>
       </div>
     </section>;
