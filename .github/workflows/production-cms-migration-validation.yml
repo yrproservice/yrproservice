@@ -6,12 +6,14 @@ on:
     paths:
       - "migrations-production/**"
       - "tests/production-cms-migrations.test.js"
+      - "tests/api-admin-workflows.test.js"
       - ".github/workflows/production-cms-migration-validation.yml"
   pull_request:
     branches: [cms-development]
     paths:
       - "migrations-production/**"
       - "tests/production-cms-migrations.test.js"
+      - "tests/api-admin-workflows.test.js"
       - ".github/workflows/production-cms-migration-validation.yml"
 
 permissions:
