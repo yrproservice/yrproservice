@@ -9,7 +9,7 @@ import { onRequestPost as publishCms } from "../functions/api/cms/admin/publish.
 import { onRequestPost as saveCmsPage } from "../functions/api/cms/admin/pages.js";
 import { servicesCmsTemplate } from "../src/data/servicesCmsTemplate.js";
 import { teamCmsTemplate } from "../src/data/teamCmsTemplate.js";
-import { onRequestPost as uploadCmsMedia, onRequestPatch as updateCmsMedia, onRequestDelete as archiveCmsMedia } from "../functions/api/cms/admin/media.js";
+import { onRequestPatch as updateCmsMedia, onRequestDelete as archiveCmsMedia } from "../functions/api/cms/admin/media.js";
 import { onRequestGet as previewCmsPage } from "../functions/api/cms/admin/preview.js";
 import { onRequestGet as getPublicCmsPages } from "../functions/api/cms/public/pages.js";
 import { onRequestPost as saveCmsSetting } from "../functions/api/cms/admin/settings.js";
