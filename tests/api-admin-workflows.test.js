@@ -67,6 +67,29 @@ test.after(() => {
 });
 
 
+test("CMS page saves reject oversized streamed UTF-8 bodies without Content-Length", async () => {
+  const request = new Request("https://yrproservice.test/api/cms/admin/pages", {
+    method: "POST",
+    headers: {
+      "Cf-Access-Jwt-Assertion": accessToken,
+      "Content-Type": "application/json",
+    },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("😀".repeat(25001)));
+        controller.close();
+      },
+    }),
+    duplex: "half",
+  });
+  const response = await saveCmsPage({
+    request,
+    env: { ...adminConfig, DB: { prepare() { throw new Error("Database must not be reached"); } } },
+  });
+  assert.equal(response.status, 413);
+  assert.match((await response.json()).error, /too large/i);
+});
+
 test("Admin request status updates reject oversized streamed UTF-8 bodies without Content-Length", async () => {
   const request = new Request("https://yrproservice.test/api/admin/requests", {
     method: "PATCH",
