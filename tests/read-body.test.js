@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readBodyWithinLimit } from "../functions/_utils/read-body.js";
+import { readBodyWithinLimit, readBytesWithinLimit } from "../functions/_utils/read-body.js";
 
 test("bounded reader preserves UTF-8 characters split across streamed chunks", async () => {
   const encoded = new TextEncoder().encode('{"value":"😀"}');
@@ -53,4 +53,24 @@ test("bounded reader accepts a body exactly at its byte limit", async () => {
     body: new TextEncoder().encode("exact"),
   });
   assert.equal(await readBodyWithinLimit(request, 5), "exact");
+});
+
+test("bounded byte reader returns binary multipart data unchanged", async () => {
+  const bytes = new Uint8Array([0, 255, 13, 10, 42]);
+  const request = new Request("https://example.test", { method: "POST", body: bytes });
+  assert.deepEqual(await readBytesWithinLimit(request, bytes.byteLength), bytes);
+});
+
+test("bounded byte reader cancels an oversized binary stream", async () => {
+  let cancelled = false;
+  const request = new Request("https://example.test", {
+    method: "POST",
+    body: new ReadableStream({
+      start(controller) { controller.enqueue(new Uint8Array(9)); },
+      cancel() { cancelled = true; },
+    }),
+    duplex: "half",
+  });
+  assert.equal(await readBytesWithinLimit(request, 8), null);
+  assert.equal(cancelled, true);
 });
