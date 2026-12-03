@@ -149,9 +149,9 @@ export async function onRequestGet(context) {
       let storageCheck = null;
       if (params.get("checkStorage") === "1") {
         if (media.storage_provider !== "r2") {
-          storageCheck = { status: "not-managed", checkedAt: new Date().toISOString(), detail: "This record is not stored in the Preview R2 bucket." };
+          storageCheck = { status: "not-managed", checkedAt: new Date().toISOString(), detail: "This record is not stored in the configured CMS R2 bucket." };
         } else if (!context.env.CMS_MEDIA) {
-          storageCheck = { status: "unavailable", checkedAt: new Date().toISOString(), detail: "The Preview R2 binding is not available; object existence could not be checked." };
+          storageCheck = { status: "unavailable", checkedAt: new Date().toISOString(), detail: "The CMS R2 binding is not available; object existence could not be checked." };
         } else {
           try {
             const object = await context.env.CMS_MEDIA.head(media.object_key);
@@ -160,7 +160,7 @@ export async function onRequestGet(context) {
               : { status: "missing", checkedAt: new Date().toISOString(), detail: "No object exists at the recorded R2 key." };
           } catch (storageError) {
             console.error("CMS media storage check failed", storageError);
-            storageCheck = { status: "unavailable", checkedAt: new Date().toISOString(), detail: "Preview R2 could not confirm this object's status." };
+            storageCheck = { status: "unavailable", checkedAt: new Date().toISOString(), detail: "CMS R2 could not confirm this object's status." };
           }
         }
       }
@@ -171,7 +171,7 @@ export async function onRequestGet(context) {
     }
   }
   if (params.get("reconcileOrphans") === "1") {
-    if (!context.env.CMS_MEDIA) return adminJson({ error: "Preview R2 storage is unavailable; orphan objects cannot be inspected." }, 503);
+    if (!context.env.CMS_MEDIA) return adminJson({ error: "CMS R2 storage is unavailable; orphan objects cannot be inspected." }, 503);
     const cursor = params.get("cursor") || undefined;
     if (cursor && (cursor.length > 2048 || /[\u0000-\u001f\u007f]/.test(cursor))) {
       return adminJson({ error: "Invalid R2 listing cursor." }, 400);
@@ -202,7 +202,7 @@ export async function onRequestGet(context) {
       });
     } catch (error) {
       console.error("CMS R2 orphan reconciliation failed", error);
-      return adminJson({ error: "Unable to inspect Preview R2 objects." }, 500);
+      return adminJson({ error: "Unable to inspect CMS R2 objects." }, 500);
     }
   }
   try {
@@ -283,7 +283,7 @@ export async function onRequestPost(context) {
   if (!auth.ok) return auth.response;
   const { env, request } = context;
   if (!env.DB) return adminJson({ error: "CMS database is not configured." }, 503);
-  if (!env.CMS_MEDIA) return adminJson({ error: "Preview media storage is not connected yet. Add the CMS_MEDIA R2 binding to the Preview environment before uploading." }, 503);
+  if (!env.CMS_MEDIA) return adminJson({ error: "CMS media storage is not connected yet. Add the CMS_MEDIA R2 binding to the current Pages environment before uploading." }, 503);
   let form;
   try { form = await request.formData(); } catch { return adminJson({ error: "Upload a multipart form." }, 400); }
   const file = form.get("file");
@@ -315,7 +315,7 @@ export async function onRequestPost(context) {
     const publicBase = String(env.CMS_MEDIA_PUBLIC_BASE || "").replace(/\/$/, "");
     if (!publicBase) {
       await env.CMS_MEDIA.delete(key);
-      return adminJson({ error: "Set CMS_MEDIA_PUBLIC_BASE to the public URL of the Preview R2 bucket before uploading." }, 503);
+      return adminJson({ error: "Set CMS_MEDIA_PUBLIC_BASE to the public URL of the configured CMS R2 bucket before uploading." }, 503);
     }
     const url = `${publicBase}/${key.split("/").map(encodeURIComponent).join("/")}`;
     const alt = String(form.get("altText") || "").slice(0,300);
@@ -373,7 +373,7 @@ export async function onRequestPost(context) {
         outcome: "ambiguous",
       }, 500);
     }
-    return adminJson({ error: "Unable to store this image in Preview media storage." }, 500);
+    return adminJson({ error: "Unable to store this image in CMS media storage." }, 500);
   }
 }
 export async function onRequestPatch(context) {
@@ -404,9 +404,9 @@ export async function onRequestPatch(context) {
       if (!row) return adminJson({ error: "Archived media item not found." }, 404);
       restoreSnapshot = { id: row.id };
       if (row.storage_provider === "r2") {
-        if (!env.CMS_MEDIA) return adminJson({ error: "Preview R2 storage is unavailable. The media item remains archived." }, 503);
+        if (!env.CMS_MEDIA) return adminJson({ error: "CMS R2 storage is unavailable. The media item remains archived." }, 503);
         const object = await env.CMS_MEDIA.head(row.object_key);
-        if (!object) return adminJson({ error: "The stored image is missing from Preview R2. It cannot be restored." }, 409);
+        if (!object) return adminJson({ error: "The stored image is missing from CMS R2. It cannot be restored." }, 409);
       }
       const restoredAt = new Date().toISOString();
       const restoreResults = await env.DB.batch([

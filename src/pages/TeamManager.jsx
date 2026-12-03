@@ -39,8 +39,8 @@ function MediaPicker({ media, value, onSelect, label }) {
   return (
     <div className="cms-team-media">
       <strong>{label}</strong>
-      <Field label="Image URL" value={value} onChange={onSelect} hint="Existing website asset paths are supported. You can also select an image from Preview Media Library below." />
-      <Field label="Search Preview media" value={search} onChange={setSearch} hint="Search filename, alt text, MIME type or storage key." />
+      <Field label="Image URL" value={value} onChange={onSelect} hint="Existing website asset paths are supported. You can also select an image from Media Library below." />
+      <Field label="Search Media Library" value={search} onChange={setSearch} hint="Search filename, alt text, MIME type or storage key." />
       {media.length > 0 ? (
         matches.length > 0 ? (
           <div className="cms-team-media-grid">
@@ -51,8 +51,8 @@ function MediaPicker({ media, value, onSelect, label }) {
               </button>
             ))}
           </div>
-        ) : <p className="admin-empty">No Preview media matches this search. Existing website assets remain available by their current paths.</p>
-      ) : <p className="admin-empty">No Preview media uploaded. Existing website assets remain available by their current paths.</p>}
+        ) : <p className="admin-empty">No media matches this search. Existing website assets remain available by their current paths.</p>
+      ) : <p className="admin-empty">No media uploaded. Existing website assets remain available by their current paths.</p>}
     </div>
   );
 }

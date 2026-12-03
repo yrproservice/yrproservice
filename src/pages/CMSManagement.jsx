@@ -1680,7 +1680,7 @@ export default function CMSManagement() {
                 <div>
                   <h3>Product image</h3>
                   <p>
-                    Select an image already uploaded to the Preview Media Library.
+                    Select an image already uploaded to the Media Library.
                     Your selection updates the product <code>img</code> field; save
                     the draft below to keep it.
                   </p>
@@ -1865,9 +1865,7 @@ export default function CMSManagement() {
         )}
         {mediaReady && !storageReady && (
           <p className="admin-alert admin-alert-error">
-            Preview R2 storage is not configured yet. The upload endpoint is ready,
-            but requires a Preview-only R2 bucket binding named CMS_MEDIA and
-            CMS_MEDIA_PUBLIC_BASE before uploads can work.
+            CMS R2 storage is not configured for this environment. The upload endpoint requires a CMS_MEDIA R2 binding and CMS_MEDIA_PUBLIC_BASE.
           </p>
         )}
         <div className="cms-media-archive-toggle">
@@ -1952,7 +1950,7 @@ export default function CMSManagement() {
                 <span><b>{mediaOrphanReport ? mediaOrphanReport.scanned : "—"}</b> objects inspected</span>
                 <span><b>{mediaOrphanReport ? mediaOrphanReport.orphanObjects.length : "—"}</b> possible orphans</span>
               </div>
-              <small>{mediaOrphanScanning ? "A Preview R2 scan is currently running." : !mediaOrphanReport ? "No scan has been run in this session." : mediaOrphanReport.truncated ? "Partial scan; more batches remain." : "The cms/ prefix scan reached its end."}</small>
+              <small>{mediaOrphanScanning ? "A CMS R2 scan is currently running." : !mediaOrphanReport ? "No scan has been run in this session." : mediaOrphanReport.truncated ? "Partial scan; more batches remain." : "The cms/ prefix scan reached its end."}</small>
             </article>
             <article>
               <strong>Media activity history</strong>
@@ -1974,7 +1972,7 @@ export default function CMSManagement() {
               <p>Inspect the Preview bucket's <code>cms/</code> upload prefix in batches of up to 100 objects. An orphan is an object key with no matching R2 media record in D1.</p>
             </div>
             <button className="admin-secondary-button" disabled={!storageReady || mediaOrphanScanning} onClick={() => scanMediaOrphans(false)}>
-              {mediaOrphanScanning ? "Scanning Preview R2…" : "Start read-only scan"}
+              {mediaOrphanScanning ? "Scanning CMS R2…" : "Start read-only scan"}
             </button>
             {mediaOrphanReport && (
               <div className="cms-media-orphan-results">
@@ -2046,7 +2044,7 @@ export default function CMSManagement() {
             Next
           </button>
         </div>
-        <h3>{mediaIncludeArchived ? "Preview media · Active and archived" : "Uploaded Preview media"}</h3>
+        <h3>{mediaIncludeArchived ? "CMS media · Active and archived" : "Uploaded CMS media"}</h3>
         <div className="cms-media-grid">
           {visibleMedia.map((item) => (
             <article key={item.id}>
@@ -2097,7 +2095,7 @@ export default function CMSManagement() {
               </button>
               {mediaStorageChecks[item.id] && (
                 <small className={`cms-media-storage-status is-${mediaStorageChecks[item.id].status}`}>
-                  Storage: {mediaStorageChecks[item.id].status === "available" ? "Object present in Preview R2" : mediaStorageChecks[item.id].status === "missing" ? "Object missing from Preview R2" : mediaStorageChecks[item.id].status === "not-managed" ? "Not managed by Preview R2" : "Unable to verify"}
+                  Storage: {mediaStorageChecks[item.id].status === "available" ? "Object present in CMS R2" : mediaStorageChecks[item.id].status === "missing" ? "Object missing from CMS R2" : mediaStorageChecks[item.id].status === "not-managed" ? "Not managed by CMS R2" : "Unable to verify"}
                   {mediaStorageChecks[item.id].checkedAt ? ` · ${new Date(mediaStorageChecks[item.id].checkedAt).toLocaleString()}` : ""}
                   {mediaStorageChecks[item.id].detail ? ` · ${mediaStorageChecks[item.id].detail}` : ""}
                 </small>
@@ -2186,7 +2184,7 @@ export default function CMSManagement() {
           ))}
         </div>
         {visibleMedia.length === 0 && (
-          <p className="admin-empty">{media.length ? "No media records match the current search and integrity filter." : "No Preview media records are loaded yet."}</p>
+          <p className="admin-empty">{media.length ? "No media records match the current search and integrity filter." : "No media records are loaded yet."}</p>
         )}
         {!media.length && <p className="admin-empty">No uploaded CMS media yet.</p>}
         <h3>Original catalogue images</h3>

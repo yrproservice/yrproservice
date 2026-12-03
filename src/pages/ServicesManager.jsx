@@ -26,9 +26,9 @@ function ServicesMediaPicker({ media, value, onSelect }) {
   return (
     <div className="cms-team-media">
       <strong>Hero image</strong>
-      <Field label="Image URL" value={value} onChange={onSelect} hint="Existing website asset paths are supported. You can also select an image from the Preview Media Library below." />
+      <Field label="Image URL" value={value} onChange={onSelect} hint="Existing website asset paths are supported. You can also select an image from the Media Library below." />
       <label className="cms-services-field">
-        <span>Search Preview media</span>
+        <span>Search Media Library</span>
         <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Filename, alt text or storage key" />
       </label>
       {media.length > 0 ? (
@@ -41,8 +41,8 @@ function ServicesMediaPicker({ media, value, onSelect }) {
               </button>
             ))}
           </div>
-        ) : <p className="admin-empty">No Preview media matches this search. Existing website assets remain available by their current paths.</p>
-      ) : <p className="admin-empty">No Preview media uploaded. Existing website assets remain available by their current paths.</p>}
+        ) : <p className="admin-empty">No media matches this search. Existing website assets remain available by their current paths.</p>
+      ) : <p className="admin-empty">No media uploaded. Existing website assets remain available by their current paths.</p>}
     </div>
   );
 }
@@ -587,7 +587,7 @@ export default function ServicesManager({ onUnsavedChange }) {
                 ))}
               </div>
             ) : (
-              <p className="admin-empty">No Preview media uploaded yet.</p>
+              <p className="admin-empty">No media uploaded yet.</p>
             )}
           </div>
         </div>
