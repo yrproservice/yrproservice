@@ -6,6 +6,8 @@ on:
     paths:
       - "src/components/TeamCmsRenderer.jsx"
       - "src/style.css"
+      - "functions/_utils/cms-content-validation.js"
+      - "tests/cms-team-publish-validation.test.js"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/team-renderer-pr-check.yml"
