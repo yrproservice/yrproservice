@@ -1969,7 +1969,7 @@ export default function CMSManagement() {
           <section className="cms-media-orphan-report">
             <div>
               <strong>Orphaned R2 object review</strong>
-              <p>Inspect the Preview bucket's <code>cms/</code> upload prefix in batches of up to 100 objects. An orphan is an object key with no matching R2 media record in D1.</p>
+              <p>Inspect the configured CMS bucket's <code>cms/</code> upload prefix in batches of up to 100 objects. An orphan is an object key with no matching R2 media record in D1.</p>
             </div>
             <button className="admin-secondary-button" disabled={!storageReady || mediaOrphanScanning} onClick={() => scanMediaOrphans(false)}>
               {mediaOrphanScanning ? "Scanning CMS R2…" : "Start read-only scan"}
