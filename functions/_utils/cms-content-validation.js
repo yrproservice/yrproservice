@@ -381,11 +381,18 @@ export function validateTeamPublishApproval(value, required = false) {
   const people = teamSection.content.people;
   for (let index = 0; index < people.items.length; index += 1) {
     const item = people.items[index];
-    if (!isRecord(item) || typeof item.image !== "string" || !item.image.trim() || !validImageUrl(item.image)) {
-      return "Team role image " + (index + 1) + " must be a valid site or HTTPS image before publishing.";
+    if (!isRecord(item)) {
+      return "Team role " + (index + 1) + " must be an object.";
     }
-    if (item.approvedForPublication !== true || item.approvedImageUrl !== item.image) {
-      return "Team role image " + (index + 1) + " must be explicitly approved for its current image before publishing.";
+    // An unapproved or absent photo is rendered as the neutral branded
+    // placeholder by TeamCmsRenderer. Only an image explicitly marked for
+    // publication is subject to image URL and approval matching checks.
+    if (item.approvedForPublication !== true) continue;
+    if (typeof item.image !== "string" || !item.image.trim() || !validImageUrl(item.image)) {
+      return "Approved Team role image " + (index + 1) + " must be a valid site or HTTPS image.";
+    }
+    if (item.approvedImageUrl !== item.image) {
+      return "Approved Team role image " + (index + 1) + " must match its explicitly approved image URL.";
     }
   }
   return null;
