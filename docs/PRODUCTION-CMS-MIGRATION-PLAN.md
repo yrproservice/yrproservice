@@ -1,6 +1,6 @@
 # Production CMS migration plan
 
-Status: this directory contains three Production-only CMS migrations (`0002`–`0004`). Their application state has **not been re-queried from Production D1 during the 3 Dec 2026 review**; treat them as unverified until a live read-only schema and migration-ledger inspection establishes the state. A separate Production request-rate-limit schema repair was applied and verified on 3 Dec 2026; see [Production request-rate-limit repair](#production-request-rate-limit-repair).
+Status (updated 3 Dec 2026): the latest read-only Production D1 inspection found `0001_create_requests.sql`, `0002_production_cms_foundation.sql`, and `0003_production_page_metadata.sql` in `d1_migrations`. The `cms_page_section_recovery` table and its index match `0004_production_page_section_recovery.sql`, but `0004` is intentionally not recorded in the migration ledger; **do not insert a ledger row or replay `0004`**. The Production request-rate-limit tables and indexes were separately created by direct DDL and verified; see [Production request-rate-limit repair](#production-request-rate-limit-repair). This status supersedes the earlier historical baseline below.
 
 ## Scope
 This directory contains three Production-only CMS schema migrations:
@@ -10,7 +10,7 @@ This directory contains three Production-only CMS schema migrations:
 
 These files are deliberately outside `migrations/`. Do not point Preview workflows or generic Wrangler migration commands at this directory. Do not move these files into the shared migration directory.
 
-The audited Production database was observed with only `0001_create_requests.sql` in `d1_migrations`. Reconfirm live schema and migration history immediately before any CMS migration execution; this document is not a substitute for that check.
+Historical baseline: an earlier Production snapshot contained only `0001_create_requests.sql`. That observation was superseded by the 3 Dec 2026 read-only inspection recorded at the top of this document. Reconfirm live schema and migration history immediately before any future CMS migration execution; this document is not a substitute for that check.
 
 ## Production request-rate-limit repair
 
@@ -116,4 +116,4 @@ Do not copy Preview media or customer data as part of this schema release.
 - Existing request counts, request indexes, public request submission and tracking remain intact.
 
 ## Release boundaries
-This document covers the isolated Production CMS migration plan; those CMS migrations remain unapplied. The request-rate-limit repair above is a separate, completed direct DDL operation. No Production CMS migration, restore, R2 change, Cloudflare configuration change, deployment, or PR merge is implied by that repair. A Production CMS migration requires its own execution workflow, scoped credentials and preflight gates. The user has authorized independent judgment, but that does not make a failed preflight or incomplete recovery plan safe to bypass.
+As of the 3 Dec 2026 inspection, the foundation and page-metadata migrations (`0002` and `0003`) are recorded in Production `d1_migrations`; the section-recovery schema from `0004` is present and verified but intentionally not ledgered. Do not replay these migrations or add a ledger row for `0004`. The request-rate-limit repair above is a separate, completed direct DDL operation. Production CMS page content remains unpublished (Home, Services and Team are still drafts), so the public site continues to use its built-in fallback content. The Production CMS R2 binding/public base is configured and one object was verified by HEAD/download integrity checks; this is not a bucket-wide backup. A combined D1+R2 backup and isolated restore rehearsal remains outstanding. Any future schema change still requires its own exact-identity preflight, verified backup, scoped credentials and recovery gates; do not bypass a failed preflight or incomplete recovery plan.
