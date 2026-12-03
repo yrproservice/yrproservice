@@ -1,3 +1,56 @@
+# CURRENT AUTHORITATIVE STATUS — 3 December 2026
+
+**Read this section first.** It supersedes earlier dated scope, branch, PR, Production, and media statements below wherever they conflict. Older entries remain as historical evidence only.
+
+## Repository and deployment
+
+- Repository: `yrproservice/yrproservice`; default branch `main`.
+- Current `main` head at this checkpoint: `0af528b60fd20b9015cc1b5cc9cd3618117be965`.
+- PR #2 was merged on 2 December 2026. PR #4 (Team role-card placeholder fix) was merged on 3 December 2026 as `baac4e00adb26a90cac82d149f2173b866443e04`.
+- PR #4 dedicated CI passed: `npm ci`, `npm audit --audit-level=high`, `npm test`, and `npm run build`.
+- No open pull requests were returned by the latest GitHub query.
+- The latest code merge was confirmed live on Production by browser checks of `/team`. The later documentation-only commits on `main` are not themselves evidence of a new Pages deployment.
+
+## Production browser verification
+
+- Public routes `/`, `/products`, `/services`, `/team`, `/service-request`, `/quote`, `/dental-chair-request`, `/track-request`, and `/contact` all rendered with expected headings/forms and no visible error screens.
+- `/team`: all four role cards are visible. At 390px mobile emulation, all titles/descriptions were readable, each image area showed a neutral YR-branded placeholder, and no horizontal overflow was observed. No staff photographs were exposed.
+- Ordinary product flow: Westcode M-L530 straight handpiece was added to the browser cart, displayed correctly, carried into the quotation page, then removed. Cart was confirmed empty. No quotation was submitted and no server-side customer record was created.
+- Dental-chair flow: Signo T100's Request Chair Consultation action opened `/dental-chair-request` and carried the chair into Selected dental chairs. The form was not submitted; no server-side request record was created.
+- Product detail checks: Signo T100 and Mocom M10 use the separate chair-request action, not Product Cart. Westcode M-L530 exposes Add to Cart. Dental Chair Installation detail and Product Cart rendered.
+- `/track-request` shows an individual reference+email form. Its notice says email-based request history is unavailable; source confirms individual reference tracking POSTs to `/api/track`. Do not describe all tracking as disabled.
+- Full narrow-mobile verification was performed for Team only; other routes were checked in the browser's default viewport. No valid tracking lookup, admin login, or Production CMS mutation was performed.
+
+## Production CMS and data state
+
+- Production D1: `yr-proservice-db`, UUID `9bf690db-a74b-43e9-8c38-cc8bab18a9f1`, APAC.
+- Migration ledger contains `0001_create_requests.sql`, `0002_production_cms_foundation.sql`, and `0003_production_page_metadata.sql`.
+- `cms_page_section_recovery` and its index match `0004_production_page_section_recovery.sql`; this schema is intentionally present without a ledger entry. **Never insert a ledger row or replay 0004.**
+- Request submission/tracking rate-limit tables and indexes were separately repaired by direct DDL and verified.
+- Home, Services, and Team CMS page records remain V1 drafts with no published pointer. Site navigation/footer CMS settings are not published. Public routes therefore continue using built-in fallback templates; public smoke tests do not mean CMS drafts were published.
+- Testing page is placeholder content and must not be published.
+- Production R2 bucket `yrproservice-cms-production` is bound as `CMS_MEDIA` and configured with `CMS_MEDIA_PUBLIC_BASE`. One active JPEG object (66,991 bytes) passed HEAD (200), downloaded-size, and JPEG-signature checks. This is a one-object verification, not a full bucket audit or backup.
+- Prices and stock status remain user-managed. Product image acquisition/replacement remains excluded.
+
+## Remaining release blockers — do not mark complete
+
+1. **Production CMS content publication:** Home/Services/Team drafts still need deliberate publication through authenticated CMS actions. Do not publish Testing or unverified staff photos. Public fallback pages are live.
+2. **Disaster recovery:** no independent Production D1 export, full Production R2 object copy/manifest, or isolated combined D1+R2 restore rehearsal has been completed. Recovery bucket `yrproservice-cms-recovery` was last observed empty.
+3. **Tracking feature scope:** individual reference+email tracking is implemented in source; email-based request history is unavailable until its mailer/session integration is configured and tested.
+4. **Valid customer POST acceptance:** do not create a fake customer request. A real customer submission or controlled isolated test environment is required for end-to-end POST acceptance.
+5. **Governance and broad QA:** branch protection/rulesets remain absent; full independent security/accessibility/performance audit is not complete. Mobile verification beyond Team is not complete.
+6. **Backup credential constraints:** reviewed native D1 export requires D1 Write permission; no approved least-privilege Production export credential has been configured. Do not use a broad account-wide token as a shortcut.
+
+## Tool-use and safety constraints
+
+- The user permits TinyFish only for testing the live Production website. Do not use it for Cloudflare sign-in, dashboard administration, account setup, configuration, deployment, or CMS publishing.
+- Never invent completed work; mark unverified facts as unknown.
+- Do not submit customer forms or valid tracking lookups as test data.
+- Keep `yrproservice-inventory-media` out of CMS work.
+- User has authorized independent judgment for Production operations, but use verified preflights and never replay an already-present migration or restore directly into live Production as a rehearsal.
+
+---
+
 # CURRENT SCOPE OVERRIDE — 26 November 2026
 
 **This section supersedes older scope statements below that say product-image sourcing/acquisition is user-owned or disabled.** The user's current instruction explicitly authorizes weekly catalogue image-source monitoring/auditing and retrieval of exact manufacturer binaries, subject to the safeguards below.
