@@ -1903,13 +1903,18 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/morita/connector/morita twinpower 4 hole coupling.webp",
     summary:
-      "Morita TwinPower 4-Hole Coupling dental coupling for compatible handpiece and delivery-unit connections.",
+      "Morita TwinPower 4-Hole Coupling for compatible TwinPower turbine connections to a 4-hole dental-unit hose.",
     description:
-      "Morita TwinPower 4-Hole Coupling is a dental handpiece coupling/connector intended to connect compatible handpieces with a delivery hose or unit. Compatibility depends on the connection standard, hole configuration and any integrated light or water-control features named in the model.",
+      "Morita's TwinPower Turbine 4H brochure describes a 4-hole coupling for an ISO 9168 Type 3 (formerly Type C) hose connection with a non-retraction valve. The CP4-W-LD version is shown with a water-adjustment valve; coupling names and options vary by country. Confirm the exact coupling code, handpiece model and hose interface before ordering.",
     highlights: [],
-    specifications: [],
+    specifications: [
+      "Hose connection: 4-hole ISO 9168 Type 3 (formerly Type C), as described for the TwinPower 4H coupling",
+      "Safety feature: Non-retraction valve",
+      "Water adjustment: Listed for CP4-W-LD; do not assume this feature on every coupling variant",
+      "Compatibility: Confirm the exact coupling code, handpiece model and destination-market interface",
+    ],
     docs: [],
-    manufacturerSource: "https://www.morita.com/jmmc/en/support/download-center/?categoryid=579&languageIds=EN&page=9",
+    manufacturerSource: "https://www.morita.com/cms/files/Twipower_Turbine_4h_Brochure.pdf?download=1",
     price: null,
     stockStatus: "pending",
     reviewStatus: "No customer reviews published yet.",
