@@ -2664,11 +2664,14 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/westcode/handpiece/westcode m-l530 air motor.PNG",
     summary:
-      "Westcode M-l530 air motor dental handpiece. Review the model-specific details and compatibility information below.",
+      "Westcode M-L530 air motor for compatible dental handpiece attachments, with catalogue-listed speed and connection options.",
     description:
-      "Westcode M-l530 air motor is listed as an air motor for a dental handpiece system. It is intended to drive compatible handpiece attachments; the exact connection standard and operating range must match the relevant manufacturer documentation.",
+      "The Westcode M-L530 air motor drives compatible dental handpiece attachments. The referenced catalogue lists a maximum speed of 25,000 rpm and 2-hole or 4-hole connection options. Confirm the exact hose connection and attachment compatibility before ordering.",
     highlights: [],
-    specifications: [],
+    specifications: [
+            "Maximum speed: 25,000 rpm",
+            "Connection options: 2-hole or 4-hole (confirm exact supplied configuration)"
+      ],
     docs: [],
     manufacturerSource: "https://www.westcodedental.com/product-catalogs/",
     price: null,
@@ -2685,11 +2688,15 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/westcode/handpiece/westcode m-l530 contra angle.PNG",
     summary:
-      "Westcode M-l530 contra angle dental handpiece. Review the model-specific details and compatibility information below.",
+      "Westcode M-L530 1:1 contra-angle attachment for compatible 2.35 mm CA burs.",
     description:
-      "Westcode M-l530 contra angle is a contra-angle handpiece/attachment for controlled rotary instrumentation during dental procedures. The drive ratio, bur compatibility, connection and illumination depend on the exact model variant.",
+      "The Westcode M-L530 contra-angle attachment is listed with a 1:1 transmission ratio and a maximum speed of 30,000 rpm. The referenced catalogue specifies 2.35 mm CA burs. Confirm compatibility with the selected air motor and the exact supplied configuration before ordering.",
     highlights: [],
-    specifications: [],
+    specifications: [
+            "Transmission ratio: 1:1",
+            "Maximum speed: 30,000 rpm",
+            "Bur compatibility: 2.35 mm CA burs"
+      ],
     docs: [],
     manufacturerSource: "https://www.westcodedental.com/product-catalogs/",
     price: null,
@@ -2706,11 +2713,14 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/westcode/handpiece/westcode m-l530 straight handpiece.PNG",
     summary:
-      "Westcode M-l530 straight handpiece dental handpiece. Review the model-specific details and compatibility information below.",
+      "Westcode M-L530 straight handpiece attachment for compatible 2.35 mm HP burs.",
     description:
-      "Westcode M-l530 straight handpiece is a straight handpiece for compatible dental rotary instrumentation. Confirm the drive system, bur/attachment compatibility and connection standard from the exact model documentation before clinical use.",
+      "The Westcode M-L530 straight handpiece is listed with a maximum speed of 40,000 rpm and compatibility with 2.35 mm HP burs. Confirm compatibility with the selected air motor and the exact supplied configuration before ordering.",
     highlights: [],
-    specifications: [],
+    specifications: [
+            "Maximum speed: 40,000 rpm",
+            "Bur compatibility: 2.35 mm HP burs"
+      ],
     docs: [],
     manufacturerSource: "https://www.westcodedental.com/product-catalogs/",
     price: null,
@@ -2778,11 +2788,17 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/westcode/handpiece/westcode x1lg.PNG",
     summary:
-      "Westcode X1LG dental handpiece. Review the model-specific details and compatibility information below.",
+      "Westcode X1LG mini-head high-speed handpiece with manufacturer-published speed and operating limits.",
     description:
-      "Westcode X1LG is listed in the Westcode dental handpiece range for rotary dental procedures. Exact speed, torque, bur compatibility, spray and lighting depend on the model variant and connection type.",
+      "Westcode lists the X1LG as a mini-head high-speed handpiece. Published specifications include a rotation speed of 300,000–450,000 rpm, operating air pressure of 0.20–0.30 MPa, noise level of no more than 60 dB, and a compatible bur diameter of 2.345–2.355 mm. Confirm the required coupling and market configuration before ordering.",
     highlights: [],
-    specifications: [],
+    specifications: [
+            "Head type: Mini head",
+            "Rotation speed: 300,000–450,000 rpm",
+            "Operating air pressure: 0.20–0.30 MPa",
+            "Noise level: ≤60 dB",
+            "Bur diameter: 2.345–2.355 mm"
+      ],
     docs: [],
     manufacturerSource: "https://www.westcodedental.com/product-catalogs/",
     price: null,
