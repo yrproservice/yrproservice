@@ -18,20 +18,22 @@ Reviewed on `cms-development`:
 
 This is a targeted entrypoint/configuration review, not yet a complete repository-wide search for every absolute URL.
 
-## Proposed application preparation
+## Application preparation implemented on this branch
 
-When implementation is approved, use one optional build-time setting such as `VITE_PUBLIC_SITE_URL` for the Production canonical origin.
+- `src/main.jsx` now manages canonical and indexing metadata during client-side route changes.
+- On the exact canonical hostname `yrproservice.org`, it emits canonical and Open Graph URL metadata for the built-in public routes and successfully loaded published CMS routes.
+- Admin routes, cart/quotation/request flows, request tracking, unknown routes, and non-canonical hostnames receive `noindex, nofollow`; canonical/Open Graph URL tags are removed from those states.
+- API calls, media paths, and internal navigation remain same-origin/relative. No API, D1, R2, CMS content, or Access behavior was changed.
+- This is client-rendered metadata, not server-rendered HTML metadata. It requires browser/runtime verification on the custom hostname before relying on it for indexing.
+- A complete sitemap is not yet implemented. Public CMS pages and catalogue detail routes are data-driven; a safe sitemap must enumerate the actual published routes rather than guess from a static list.
+- The `www` to apex redirect is not implemented in repository files. Configure it through the owner's Cloudflare-side redirect mechanism after both hostnames are attached and HTTPS is active; preserve path and query string.
+- A permanent redirect from the old Production `pages.dev` hostname remains deferred until all custom-host verification gates pass.
 
-Requirements:
+## Verification status
 
-1. Leave the setting unset for Preview so Preview continues to use its own Pages hostname and never advertises Production as its canonical URL.
-2. Normalize the configured value to an origin (HTTPS, no trailing slash); reject invalid values rather than silently generating malformed metadata.
-3. Generate canonical URLs from the configured origin plus the current public route. Update them on client-side navigation, including product, service, and published CMS page routes.
-4. Do not emit canonical URLs for Admin/CMS workspace routes, request-tracking/private flows, or unknown/not-found routes.
-5. Keep all API calls, media paths, and internal navigation same-origin/relative unless a documented external service requires an absolute URL.
-6. Add a Production sitemap only after the final hostname is known. Include public, indexable pages only; exclude Admin, CMS previews, customer request flows, and unpublished content.
-7. Keep `robots.txt` environment-safe. Do not block the whole Pages hostname while it is still the only Production address, and do not expose private routes in a sitemap.
-8. Do not add a permanent redirect from `pages.dev` until the custom hostname, TLS, public pages, forms, media, and Access-protected Admin paths have passed verification.
+- Source edits are committed to this PR branch; exact commit: `428079301a9ee3cbc3cc399e0506e6297ac9ed3a`.
+- No test/build result has been retrieved for this commit yet. Empty workflow-run lookup results are not a pass.
+- No live custom-domain, TLS, redirect, SEO crawler, Access, forms, or media verification has been performed.
 
 ## Domain choice and DNS preparation
 
