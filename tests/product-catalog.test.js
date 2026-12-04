@@ -78,12 +78,14 @@ test("MELAG Vacuclave 118 uses the manufacturer manual's 71 dB(A) noise value", 
   assert.ok(!product.specifications.includes("Noise emission: 60.9 dB(A)"));
 });
 
-test("Morita TCS-TS2 classification links to the manufacturer's Signo Z300 brochure", () => {
+test("Tokyo Giken TCS-TS2 links to its exact manufacturer product page and specifications", () => {
   const product = products.find((item) => item.slug === "morita-tcs-ts-2");
   assert.ok(product);
+  assert.equal(product.brand, "Tokyo Giken");
   assert.equal(product.brandLine, "Dental Suction Device");
-  assert.equal(product.manufacturerSource, "https://www.morita.com/cms/files/Brochure_Signo_Z300_2023_EN.pdf?download=1");
-  assert.deepEqual(product.specifications, []);
+  assert.equal(product.manufacturerSource, "https://www.tokyogiken.com/products/a263/");
+  assert.ok(product.specifications.includes("Motor rated output: 0.65 kW"));
+  assert.ok(product.specifications.includes("Dimensions: 385 × 330 × 445 mm"));
 });
 
 
