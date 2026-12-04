@@ -2234,7 +2234,7 @@ const rawProducts = [
       "Standalone dental suction device with CFG separator for air-water separation and drainage.",
     description:
       "The TCS-TS2 is a dental suction device manufactured by Tokyo Giken. Its CFG separator supports high-volume air-water separation and drainage, and the unit can be used in clinics without central suction piping. Confirm the local electrical version, installation orientation and site requirements before supply; electrical specifications shown in regional documentation may differ.",
-    manufacturerSource: "https://www.tokyogiken.com/en/products/w047/",
+    manufacturerSource: "https://www.tokyogiken.com/products/a263/",
     highlights: [],
     specifications: [
       "Motor rated output: 0.65 kW",
