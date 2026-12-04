@@ -150,6 +150,46 @@ function Router() {
           : (pageTitles[path] ?? "Page Not Found | YR Proservice");
   }, [path, cmsPage]);
 
+  useEffect(() => {
+    const privateOrNonIndexable = path.startsWith("/admin")
+      || ["/cart", "/quote", "/dental-chair-request", "/service-request", "/track-request"].includes(path);
+    const builtInIndexable = ["/", "/products", "/services", "/team", "/contact"].includes(path)
+      || /^\\/products\\/[^/]+$/.test(path)
+      || /^\\/services\\/[^/]+$/.test(path);
+    const publishedCmsRoute = cmsPage?.route === path && !privateOrNonIndexable;
+    const indexable = !privateOrNonIndexable && (builtInIndexable || publishedCmsRoute);
+    const isCanonicalHost = window.location.hostname === "yrproservice.org";
+    const isPagesHost = window.location.hostname.endsWith(".pages.dev");
+
+    let robots = document.querySelector('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.name = "robots";
+      document.head.appendChild(robots);
+    }
+    robots.content = isPagesHost || !indexable ? "noindex, nofollow" : "index, follow";
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (isCanonicalHost && indexable) {
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+      }
+      canonical.href = "https://yrproservice.org" + path;
+      let ogUrl = document.querySelector('meta[property="og:url"]');
+      if (!ogUrl) {
+        ogUrl = document.createElement("meta");
+        ogUrl.setAttribute("property", "og:url");
+        document.head.appendChild(ogUrl);
+      }
+      ogUrl.content = canonical.href;
+    } else {
+      canonical?.remove();
+      document.querySelector('meta[property="og:url"]')?.remove();
+    }
+  }, [path, cmsPage]);
+
   function navigate(to) {
     window.history.pushState({}, "", to);
     // Keep route matching separate from query parameters (e.g. /service-request?service=...).
