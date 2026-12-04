@@ -31,7 +31,7 @@ This is a targeted entrypoint/configuration review, not yet a complete repositor
 
 ## Verification status
 
-- Source edits are committed to this PR branch; exact commit: `428079301a9ee3cbc3cc399e0506e6297ac9ed3a`.
+- Source edits are committed to this PR branch; latest implementation commit: `25024f696049d6a58eb3a4b8964657c6c5f4e0a8`.
 - No test/build result has been retrieved for this commit yet. Empty workflow-run lookup results are not a pass.
 - No live custom-domain, TLS, redirect, SEO crawler, Access, forms, or media verification has been performed.
 
