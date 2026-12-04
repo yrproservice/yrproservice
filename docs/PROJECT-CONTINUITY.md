@@ -1,3 +1,75 @@
+# HANDOVER UPDATE — 4 December 2026
+
+**This dated handover is the current checkpoint for the custom-domain preparation task.** It supersedes older statements below that the domain was undecided. It supplements the historical project record below; where older entries conflict with current instructions or this checkpoint, follow the newer instruction and verify live GitHub state before acting.
+
+## Current repository checkpoint
+
+- Repository: `yrproservice/yrproservice`.
+- Working branch for this preparation: `custom-domain-readiness`.
+- Base branch: `cms-development`, at base commit `1dc94b1bd514d3c72b22772e5bee1761d37a249c` when PR #14 was opened.
+- Preparation commit: `98b6141fe58aabe2c239b3ea1ebe34655fff145e`; subsequent hostname-decision documentation update is recorded in the latest branch commit.
+- Draft PR: [#14 — Prepare YR Proservice for a future custom domain](https://github.com/yrproservice/yrproservice/pull/14).
+- PR #14 was opened as **Open / Draft / unmerged**. It contains documentation-only changes. Recheck live PR state before continuing; do not infer mergeability or CI success from its creation.
+- No application source code was changed in this preparation. No test/build run was claimed for the documentation-only commit.
+
+## Custom-domain preparation delivered
+
+- Added `docs/CUSTOM_DOMAIN_READINESS.md`.
+- The document records the reviewed entrypoint/configuration findings, proposed configurable Production canonical origin, Preview separation, sitemap/robots requirements, Cloudflare Pages custom-domain setup notes, Cloudflare Access checks, and a staged cutover plan.
+- Reviewed on `cms-development`: `index.html` currently has a title/description and relative favicon but no canonical or Open Graph URL; `src/main.jsx` uses same-origin relative API paths; `wrangler.toml` separates Production and Preview but has no canonical public-site URL variable; `public/robots.txt` allows crawling; no checked-in `public/sitemap.xml` was found at the reviewed paths.
+- This was a targeted review, not a completed repository-wide absolute-URL audit. Do not claim every hostname dependency has been found.
+- Owner has now confirmed purchase of `yrproservice.org`; canonical Production hostname is `https://yrproservice.org`, and `https://www.yrproservice.org` should redirect to the apex hostname. This is a user-provided decision, not live DNS/domain verification.
+
+## Project purpose and environment boundaries
+
+YR Proservice is a dental equipment and services website with a Full Visual CMS, public product/service pages, product quotation flow, separate dental-chair request flow, service requests, request tracking, and private Admin/CMS workspaces.
+
+- Production Pages hostname: `https://yrproservice.pages.dev`.
+- Preview branch: `cms-development`.
+- Preview Pages hostname: `https://cms-development.yrproservice.pages.dev`.
+- Keep Preview and Production isolated. A future business domain is intended for Production only; Preview should retain its Pages branch hostname.
+- Production D1: `yr-pro-service-db` / ID `9bf690db-a74b-43e9-8c38-cc8bab18a9f1` (verify current spelling/configuration before any operation).
+- Preview D1: `yr-pro-service-test-db` / ID `7fca4ad0-3baa-4148-ad28-bfd2ef416c16`.
+- Repository `wrangler.toml` is the source for the configured bindings; a source read does not prove the live Cloudflare account configuration.
+
+## Standing user instructions and safety boundaries
+
+- The user personally handles Cloudflare account-side work. Do not make DNS/nameserver/registrar changes, attach a custom domain in Cloudflare Pages, change Cloudflare Access policies, or alter Cloudflare account settings as part of repository preparation.
+- Do not deploy Production, run Production migrations, restore or mutate Production data, change Production bindings, or merge a release PR unless the user explicitly authorizes that specific action.
+- Keep routine development and verification on `cms-development` and Preview.
+- Do not merge PR #14 automatically. It is a draft for review.
+- Product-image acquisition, sourcing, processing, selection, assignment, replacement and publication are not part of the current work; the user handles product images. Do not restart image work based on older historical notes.
+- Do not invent product specifications, pricing, stock, reviews, ratings, staff identities, or domain details.
+- Prefer exact evidence and clearly label unknown/unverified states. A source review is not a runtime test; a successful build is not proof of live Cloudflare configuration.
+
+## Next steps when work resumes
+
+1. Check the live state of PR #14 and its exact head/base before editing.
+2. Continue the repository-wide audit for absolute URLs, origin assumptions, OAuth/callback URLs, cookies, CORS, media URLs, canonical metadata and hard-coded Pages hostnames. Record exact findings before changing code.
+3. If implementation is appropriate before the domain is purchased, add only a safe optional configuration path that remains unset on Preview and does not alter current hostname behavior. Otherwise keep the task documentation-only until the owner selects the hostname.
+4. Domain selected: `yrproservice.org`; canonical hostname: `https://yrproservice.org`; redirect `www` to apex. Continue with the repository-wide audit and implementation plan using this exact origin.
+5. The user completes Cloudflare Pages custom-domain association, DNS/nameserver and Access-side changes. Then verify HTTPS, redirects, public pages/forms/media, and Admin/CMS protection on the new hostname.
+6. Do not redirect the old Production `pages.dev` hostname until the custom hostname and all critical journeys have been verified. Never redirect Preview to Production.
+
+## What has not happened
+
+- User reports that `yrproservice.org` has been registered. Registration status/ownership has not been independently checked.
+- No DNS, nameserver, registrar, Cloudflare Pages custom-domain, Access, or other Cloudflare account setting was changed.
+- No Production deployment, Production database operation, R2 mutation, CMS publication, or PR merge was performed.
+- No canonical metadata, sitemap, redirect, or application-code implementation has been made yet. The desired `www`-to-apex redirect is documented, not configured.
+- PR #14's documentation changes have not been merged into `cms-development`.
+
+## Key files and references
+
+- `docs/CUSTOM_DOMAIN_READINESS.md` — custom-domain preparation and eventual cutover checklist.
+- `docs/PROJECT-CONTINUITY.md` — this handover plus historical project decisions and checkpoints.
+- `README.md` — project overview, environments, CMS features and operational guardrails.
+- `docs/CMS_RELEASE_READINESS.md` — release audit and outstanding release gates; consult its newest dated checkpoint before making release claims.
+- [PR #14](https://github.com/yrproservice/yrproservice/pull/14) — current custom-domain preparation review.
+- Cloudflare Pages custom domains: https://developers.cloudflare.com/pages/configuration/custom-domains/
+
+---
+
 # CURRENT SCOPE OVERRIDE — 26 November 2026
 
 **This section supersedes older scope statements below that say product-image sourcing/acquisition is user-owned or disabled.** The user's current instruction explicitly authorizes weekly catalogue image-source monitoring/auditing and retrieval of exact manufacturer binaries, subject to the safeguards below.
