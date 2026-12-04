@@ -154,8 +154,8 @@ function Router() {
     const privateOrNonIndexable = path.startsWith("/admin")
       || ["/cart", "/quote", "/dental-chair-request", "/service-request", "/track-request"].includes(path);
     const builtInIndexable = ["/", "/products", "/services", "/team", "/contact"].includes(path)
-      || /^\\/products\\/[^/]+$/.test(path)
-      || /^\\/services\\/[^/]+$/.test(path);
+      || /^\/products\/[^/]+$/.test(path)
+      || /^\/services\/[^/]+$/.test(path);
     const publishedCmsRoute = cmsPage?.route === path && !privateOrNonIndexable;
     const indexable = !privateOrNonIndexable && (builtInIndexable || publishedCmsRoute);
     const isCanonicalHost = window.location.hostname === "yrproservice.org";
