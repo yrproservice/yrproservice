@@ -153,9 +153,12 @@ function Router() {
   useEffect(() => {
     const privateOrNonIndexable = path.startsWith("/admin")
       || ["/cart", "/quote", "/dental-chair-request", "/service-request", "/track-request"].includes(path);
+    const productRouteSlug = path.match(/^\/products\/([^/]+)$/)?.[1];
+    const serviceRouteSlug = path.match(/^\/services\/([^/]+)$/)?.[1];
+    const knownProductRoute = productRouteSlug && products.some((item) => item.slug === productRouteSlug);
+    const knownServiceRoute = serviceRouteSlug && services.some((item) => item.slug === serviceRouteSlug);
     const builtInIndexable = ["/", "/products", "/services", "/team", "/contact"].includes(path)
-      || /^\/products\/[^/]+$/.test(path)
-      || /^\/services\/[^/]+$/.test(path);
+      || Boolean(knownProductRoute || knownServiceRoute);
     const publishedCmsRoute = cmsPage?.route === path && !privateOrNonIndexable;
     const indexable = !privateOrNonIndexable && (builtInIndexable || publishedCmsRoute);
     const isCanonicalHost = window.location.hostname === "yrproservice.org";
