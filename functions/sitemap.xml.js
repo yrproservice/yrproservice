@@ -5,6 +5,8 @@ const ORIGIN = "https://yrproservice.org";
 const BUILT_IN_ROUTES = ["/", "/products", "/services", "/team", "/contact"];
 const PRIVATE_ROUTES = new Set([
   "/cart", "/quote", "/dental-chair-request", "/service-request", "/track-request",
+  // Internal CMS acceptance page; never publish it in the public sitemap.
+  "/cms-preview-test",
 ]);
 const XML_ESCAPE = (value) => String(value)
   .replace(/&/g, "&amp;")
