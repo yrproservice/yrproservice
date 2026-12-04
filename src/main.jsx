@@ -159,7 +159,6 @@ function Router() {
     const publishedCmsRoute = cmsPage?.route === path && !privateOrNonIndexable;
     const indexable = !privateOrNonIndexable && (builtInIndexable || publishedCmsRoute);
     const isCanonicalHost = window.location.hostname === "yrproservice.org";
-    const isPagesHost = window.location.hostname.endsWith(".pages.dev");
 
     let robots = document.querySelector('meta[name="robots"]');
     if (!robots) {
@@ -167,7 +166,7 @@ function Router() {
       robots.name = "robots";
       document.head.appendChild(robots);
     }
-    robots.content = isPagesHost || !indexable ? "noindex, nofollow" : "index, follow";
+    robots.content = !isCanonicalHost || !indexable ? "noindex, nofollow" : "index, follow";
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (isCanonicalHost && indexable) {
