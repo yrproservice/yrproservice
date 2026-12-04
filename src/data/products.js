@@ -1670,9 +1670,9 @@ const rawProducts = [
     category: "Handpieces",
     purchaseType: "cart",
     img: "/catalog/mocom/handpiece/mocom silent power 2.jfif",
-    summary: "Castellini Silent Power 2 air turbine with a manufacturer-listed rated speed of 355,000 rpm.",,
+    summary: "Castellini Silent Power 2 air turbine with a manufacturer-listed rated speed of 355,000 rpm.",
     description:
-      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 355,000 rpm and handpiece air pressure of 260–270 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",,
+      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 355,000 rpm and handpiece air pressure of 260–270 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",
     highlights: [],
     specifications: [
       "Manufacturer family: Castellini Silent Power",
@@ -1680,7 +1680,6 @@ const rawProducts = [
       "Handpiece air pressure: 260–270 kPa (2.6–2.7 bar)",
       "Air consumption: 48–51 L/min",
       "Burr shaft diameter: 1.590–1.600 mm (ISO 1797-1)",
-      
       "Weight: 56 g",
     ],
     docs: [],
@@ -1697,9 +1696,9 @@ const rawProducts = [
     category: "Handpieces",
     purchaseType: "cart",
     img: "/catalog/mocom/handpiece/mocom silent power 2l.jfif",
-    summary: "Castellini Silent Power 2L air turbine with a manufacturer-listed rated speed of 355,000 rpm.",,
+    summary: "Castellini Silent Power 2L air turbine with a manufacturer-listed rated speed of 355,000 rpm.",
     description:
-      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 355,000 rpm and handpiece air pressure of 260–270 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",,
+      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 355,000 rpm and handpiece air pressure of 260–270 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",
     highlights: [],
     specifications: [
       "Manufacturer family: Castellini Silent Power",
@@ -1707,7 +1706,6 @@ const rawProducts = [
       "Handpiece air pressure: 260–270 kPa (2.6–2.7 bar)",
       "Air consumption: 48–51 L/min",
       "Burr shaft diameter: 1.590–1.600 mm (ISO 1797-1)",
-      
       "Weight: 65 g",
     ],
     docs: [],
@@ -1724,9 +1722,9 @@ const rawProducts = [
     category: "Handpieces",
     purchaseType: "cart",
     img: "/catalog/mocom/handpiece/mocom silent power 4l.jfif",
-    summary: "Castellini Silent Power 4L air turbine with a manufacturer-listed rated speed of 355,000 rpm.",,
+    summary: "Castellini Silent Power 4L air turbine with a manufacturer-listed rated speed of 355,000 rpm.",
     description:
-      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 355,000 rpm and handpiece air pressure of 270–280 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",,
+      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 355,000 rpm and handpiece air pressure of 270–280 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",
     highlights: [],
     specifications: [
       "Manufacturer family: Castellini Silent Power",
@@ -1734,7 +1732,6 @@ const rawProducts = [
       "Handpiece air pressure: 270–280 kPa (2.7–2.8 bar)",
       "Air consumption: 48–51 L/min",
       "Burr shaft diameter: 1.590–1.600 mm (ISO 1797-1)",
-      
       "Weight: 68 g",
     ],
     docs: [],
@@ -1789,9 +1786,9 @@ const rawProducts = [
     category: "Handpieces",
     purchaseType: "cart",
     img: "/catalog/mocom/handpiece/mocom silent power miniature.jfif",
-    summary: "Castellini Silent Power Miniature air turbine with a manufacturer-listed rated speed of 380,000 rpm.",,
+    summary: "Castellini Silent Power Miniature air turbine with a manufacturer-listed rated speed of 380,000 rpm.",
     description:
-      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 380,000 rpm and handpiece air pressure of 280–290 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",,
+      "Castellini's Puma Eli operating manual lists this model as a high-speed turbine. The published technical table gives a rated speed of 380,000 rpm and handpiece air pressure of 280–290 kPa. These are values from the 2011 Puma Eli manual; confirm the handpiece revision and dental-unit setup before use or ordering.",
     highlights: [],
     specifications: [
       "Manufacturer family: Castellini Silent Power",
