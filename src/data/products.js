@@ -2664,16 +2664,18 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/westcode/handpiece/westcode m-l530 air motor.PNG",
     summary:
-      "Westcode M-L530 air motor for compatible dental handpiece attachments, with catalogue-listed speed and connection options.",
+      "Westcode M-L530 internal-water-spray air motor (catalogue model M-530), with a historical catalogue-listed maximum speed of 25,000 rpm.",
     description:
-      "The Westcode M-L530 air motor drives compatible dental handpiece attachments. The referenced catalogue lists a maximum speed of 25,000 rpm and 2-hole or 4-hole connection options. Confirm the exact hose connection and attachment compatibility before ordering.",
+      "The Westcode 2023/24 catalogue identifies the M-L530 internal-water-spray micromotor as model M-530, order code XM-L0105-03. It lists a maximum speed of 25,000 rpm and 2- or 4-connector M4/B2 options. This is an older distributor-hosted catalogue whose parameters are stated as reference values; confirm the current motor version and connector before ordering.",
     highlights: [],
     specifications: [
-            "Maximum speed: 25,000 rpm",
-            "Connection options: 2-hole or 4-hole (confirm exact supplied configuration)"
+            "Catalogue model: M-530",
+            "Order code: XM-L0105-03",
+            "Maximum speed (2023/24 catalogue): 25,000 rpm",
+            "Connection options (2023/24 catalogue): 2- or 4-connector M4/B2"
       ],
     docs: [],
-    manufacturerSource: "https://www.westcodedental.com/product-catalogs/",
+    manufacturerSource: "https://stomahouse.ro/wp-content/uploads/2023/11/StomaHouse_CatalogWestCode.pdf",
     price: null,
     stockStatus: "pending",
     reviewStatus: "No customer reviews published yet.",
@@ -2688,17 +2690,21 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/westcode/handpiece/westcode m-l530 contra angle.PNG",
     summary:
-      "Westcode M-L530 1:1 contra-angle attachment for compatible 2.35 mm CA burs.",
+      "Westcode M-L530 internal-water-spray contra-angle (catalogue model M-52), with a historical catalogue-listed 1:1 ratio and 30,000 rpm maximum speed.",
     description:
-      "The Westcode M-L530 contra-angle attachment is listed with a 1:1 transmission ratio and a maximum speed of 30,000 rpm. The referenced catalogue specifies 2.35 mm CA burs. Confirm compatibility with the selected air motor and the exact supplied configuration before ordering.",
+      "The Westcode 2023/24 catalogue identifies the M-L530 contra-angle as model M-52, order code XM-L0105-01. It lists 1:1 direct drive, a maximum speed of 30,000 rpm, CA burs with 2.35 mm shank, push-button chuck and 77 g weight. This older distributor-hosted catalogue labels its parameters as reference values; confirm the current model and compatibility before ordering.",
     highlights: [],
     specifications: [
-            "Transmission ratio: 1:1",
-            "Maximum speed: 30,000 rpm",
-            "Bur compatibility: 2.35 mm CA burs"
+            "Catalogue model: M-52",
+            "Order code: XM-L0105-01",
+            "Transmission ratio: 1:1 direct drive",
+            "Maximum speed (2023/24 catalogue): 30,000 rpm",
+            "Bur compatibility: CA burs, Ø2.35 mm",
+            "Chuck: Push-button",
+            "Weight (2023/24 catalogue): 77 g"
       ],
     docs: [],
-    manufacturerSource: "https://www.westcodedental.com/product-catalogs/",
+    manufacturerSource: "https://stomahouse.ro/wp-content/uploads/2023/11/StomaHouse_CatalogWestCode.pdf",
     price: null,
     stockStatus: "pending",
     reviewStatus: "No customer reviews published yet.",
@@ -2713,16 +2719,20 @@ const rawProducts = [
     purchaseType: "cart",
     img: "/catalog/westcode/handpiece/westcode m-l530 straight handpiece.PNG",
     summary:
-      "Westcode M-L530 straight handpiece attachment for compatible 2.35 mm HP burs.",
+      "Westcode M-L530 internal-water-spray straight handpiece (catalogue model M-51), with a historical catalogue-listed 1:1 ratio and 40,000 rpm maximum speed.",
     description:
-      "The Westcode M-L530 straight handpiece is listed with a maximum speed of 40,000 rpm and compatibility with 2.35 mm HP burs. Confirm compatibility with the selected air motor and the exact supplied configuration before ordering.",
+      "The Westcode 2023/24 catalogue identifies the M-L530 straight handpiece as model M-51, order code XM-L0105-02. It lists 1:1 direct drive, a maximum speed of 40,000 rpm, HP burs with 2.35 mm shank and 82 g weight. This older distributor-hosted catalogue labels its parameters as reference values; confirm the current model and compatibility before ordering.",
     highlights: [],
     specifications: [
-            "Maximum speed: 40,000 rpm",
-            "Bur compatibility: 2.35 mm HP burs"
+            "Catalogue model: M-51",
+            "Order code: XM-L0105-02",
+            "Transmission ratio: 1:1 direct drive",
+            "Maximum speed (2023/24 catalogue): 40,000 rpm",
+            "Bur compatibility: HP burs, Ø2.35 mm",
+            "Weight (2023/24 catalogue): 82 g"
       ],
     docs: [],
-    manufacturerSource: "https://www.westcodedental.com/product-catalogs/",
+    manufacturerSource: "https://stomahouse.ro/wp-content/uploads/2023/11/StomaHouse_CatalogWestCode.pdf",
     price: null,
     stockStatus: "pending",
     reviewStatus: "No customer reviews published yet.",
