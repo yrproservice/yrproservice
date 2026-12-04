@@ -1,6 +1,6 @@
 # Custom Domain Readiness
 
-Status: preparation only — no domain has been selected or purchased, and no Cloudflare account settings have been changed.
+Status: domain purchased — `yrproservice.org` is the selected Production domain. Preferred canonical hostname: `https://yrproservice.org`. Redirect `https://www.yrproservice.org` to the apex hostname. Repository preparation only; no Cloudflare account settings have been changed.
 
 ## Goal
 
@@ -35,7 +35,7 @@ Requirements:
 
 ## Domain choice and DNS preparation
 
-The final hostname is intentionally undecided. Candidate patterns could be an apex domain (for example, `example.com`) with `www` redirected to it, or `www.example.com` as the primary hostname. Choose one primary canonical hostname before configuring metadata or redirects.
+The owner has confirmed `yrproservice.org` as the Production domain and selected the apex hostname (`https://yrproservice.org`) as canonical. `https://www.yrproservice.org` should redirect to `https://yrproservice.org`, preserving paths and query strings. Preview remains on its existing `pages.dev` hostname.
 
 Cloudflare Pages setup notes (account-side work for the owner):
 
@@ -66,7 +66,7 @@ Before public cutover, verify the custom hostname against the current Access pol
 
 ## Cutover sequence (not performed)
 
-1. Owner purchases/selects the domain and confirms which hostname is primary.
+1. Owner has purchased `yrproservice.org` and confirmed the apex hostname as primary; `www` is to redirect to the apex.
 2. Complete a repository-wide absolute-URL and origin-dependency audit.
 3. Implement and test configurable canonical metadata and a Production-only sitemap.
 4. Owner configures the hostname in Cloudflare Pages and DNS. No account-side changes are made by this repository task.
@@ -77,6 +77,6 @@ Before public cutover, verify the custom hostname against the current Access pol
 
 ## Safety boundary
 
-This document does not authorize domain purchase, registrar changes, nameserver/DNS changes, Cloudflare Access changes, Pages custom-domain attachment, Production deployment, database migration, or PR merge. Those account-side/release actions remain separate and require the owner's direct handling or explicit authorization.
+This document records the owner's domain and hostname decisions; it does not authorize registrar, nameserver/DNS, Cloudflare Access, or Pages custom-domain changes. The owner personally handles those Cloudflare account-side steps. Production deployment, database migration, and PR merge remain separate actions requiring explicit authorization.
 
 No live domain configuration or Production resource was changed while preparing this document.
